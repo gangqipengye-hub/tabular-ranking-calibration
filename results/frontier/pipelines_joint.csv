@@ -1,0 +1,9 @@
+task,num_seeds,ResTemp_beats_GPRraw,GPRraw_on_front
+airlines,0,1000,245
+airlines,1,0,158
+airlines,2,0,114
+airlines,3,0,483
+higgs,0,118,611
+higgs,1,216,293
+higgs,2,347,79
+higgs,3,319,17

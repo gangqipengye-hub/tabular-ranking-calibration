@@ -1,0 +1,7 @@
+task,seed,observed_front,obs_GPRraw_minus_ResTemp_LL,obs_GPRraw_minus_ResTemp_ECE,ResTemp_beats_GPRraw,GPRraw_on_front
+airlines,42,GPR-Net/temperature|PLRResNet/temperature|TabularResNet/temperature,-0.006062695197000034,0.00040111883099999994,0,519
+airlines,102,GPR-Net/raw|GPR-Net/isotonic|PLRResNet/temperature,-0.006292273648000002,0.00030309603700000006,0,705
+airlines,202,GPR-Net/temperature|GPR-Net/raw|PLRResNet/temperature|TabularResNet/temperature|TabularMLP/temperature,-0.006276430094999952,0.00016214326500000003,0,611
+higgs,42,TabularResNet/temperature,0.015251203072000008,0.0001327289300000001,615,169
+higgs,102,TabularResNet/temperature,0.014773033330999996,8.758505800000004e-05,630,212
+higgs,202,TabularResNet/temperature|PLRResNet/temperature,0.015479705728000004,0.00014586938299999985,622,121

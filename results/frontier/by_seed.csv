@@ -1,0 +1,4 @@
+seed,obs_ece_PLR_minus_GPR,obs_ece_Res_minus_PLR,gpr_first,gpr_dominated_when_pair_kept,plr_dominated_when_leaders_kept
+42,0.0009937272490000001,0.000746309139,890,57,67
+102,0.001245359744,0.000765180841,954,26,128
+202,9.833985000000031e-05,0.001067263813,651,269,37

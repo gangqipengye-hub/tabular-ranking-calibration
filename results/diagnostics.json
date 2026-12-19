@@ -1,0 +1,102 @@
+{
+  "direction_example": {
+    "preferred_by_loss": "PLRResNet",
+    "preferred_by_ECE": "CatBoost",
+    "reversed": 526,
+    "original_direction": 439
+  },
+  "lowest_tail": {
+    "nonpositive_draws": 20,
+    "ordered_values_16_36": [
+      -5.463403011496219e-05,
+      0.00012641107225094253
+    ],
+    "percentiles": [
+      2.8039090785482475e-05,
+      0.002015087847995369
+    ]
+  },
+  "same_direction_counts": {
+    "airlines_raw": [
+      12,
+      6,
+      6,
+      5
+    ],
+    "airlines_temperature": [
+      12,
+      9,
+      9,
+      8
+    ],
+    "airlines_isotonic": [
+      6,
+      0,
+      0,
+      0
+    ],
+    "higgs_raw": [
+      5,
+      3,
+      2,
+      1
+    ],
+    "higgs_temperature": [
+      2,
+      1,
+      1,
+      0
+    ],
+    "higgs_isotonic": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "columns": [
+    "all_common",
+    "min_ge_900",
+    "min_ge_950",
+    "min_ge_975"
+  ],
+  "airlines_raw_condition_on_common_leader": {
+    "choices": [
+      14,
+      14,
+      14
+    ],
+    "total": 2744,
+    "intersection_histogram": {
+      "9": 438,
+      "10": 1170,
+      "11": 912,
+      "12": 210,
+      "13": 14
+    },
+    "mean": 10.341107871720117,
+    "no_overlap_fraction": 0.0,
+    "at_least_12_fraction": 0.08163265306122448
+  },
+  "higgs_isotonic": {
+    "choices": [
+      359,
+      573,
+      531
+    ],
+    "total": 109230417,
+    "intersection_histogram": {
+      "0": 28735741,
+      "1": 32706646,
+      "2": 24983455,
+      "3": 14263262,
+      "4": 6192373,
+      "5": 1925019,
+      "6": 386886,
+      "7": 37035
+    },
+    "mean": 1.4871177320507711,
+    "no_overlap_fraction": 0.2630745335340064,
+    "at_least_12_fraction": 0.0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "files": {
+    "data_pipeline.py": "e5c5fcad007b87b237161484685174d86be6ebd64f5999e26fff93dc79a33a04",
+    "run.py": "378e1cf854a74f982555245654c3f0c4fef3f0a5fa72190a3ceb908c1ba91f83",
+    "scoring.py": "59be9ed86f5371475d7f7a7b2c627ba4cfa0bf4a3db7b8e2b9fff29508e8f7e8",
+    "trainers.py": "89558019130d17268f6552466702b36afce0002b54229939d8cf2cac3225d83d"
+  },
+  "schema": "binary-v1",
+  "smoke": false
+}

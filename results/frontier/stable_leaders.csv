@@ -1,0 +1,7 @@
+task,mode,draws,both_leaders_stable,stable_lost_only,stable_joined_only,stable_lost_and_joined,stable_front_unchanged
+airlines,raw,1000,699,0,0,0,699
+airlines,temperature,1000,28,25,0,0,3
+airlines,isotonic,1000,95,0,86,0,9
+higgs,raw,1000,599,126,156,67,250
+higgs,temperature,1000,68,0,0,0,68
+higgs,isotonic,1000,33,0,24,0,9

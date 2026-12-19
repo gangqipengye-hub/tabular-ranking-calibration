@@ -1,0 +1,21 @@
+{
+  "revision": "d53733cf80e5059f189f38c1b542d581377629a0",
+  "requested_to_resolved": {
+    "data/train-00000-of-00005-72c7f0393dc7600e.parquet": "data/train-00000-of-00005-72c7f0393dc7600e.parquet",
+    "data/train-00001-of-00005-a8c4127747a73cd7.parquet": "data/train-00001-of-00005-a8c4127747a73cd7.parquet",
+    "data/train-00002-of-00005-ad8bd8bb815e7633.parquet": "data/train-00002-of-00005-084937299d5ac0ac.parquet",
+    "data/train-00003-of-00005-084937299d5ac0ac.parquet": "data/train-00003-of-00005-ad8bd8bb815e7633.parquet",
+    "data/train-00004-of-00005-a150f4babddbe79b.parquet": "data/train-00004-of-00005-a150f4babddbe79b.parquet",
+    "data/test-00000-of-00001-f08b6fa457b24f19.parquet": "data/test-00000-of-00001-f08b6fa457b24f19.parquet"
+  },
+  "resolved_shard_sha256": {
+    "data/train-00000-of-00005-72c7f0393dc7600e.parquet": "350469239e5ad979a21a38ffc132a25fdc36fce8107a9ebdfd1736f54f68ab28",
+    "data/train-00001-of-00005-a8c4127747a73cd7.parquet": "82d494cfb6f478d2f5e4cbcb8a582c8c5954a9899ee3279dcbadc65cc1159cc6",
+    "data/train-00002-of-00005-084937299d5ac0ac.parquet": "3ef30f84960bbd67b784c48dbf0040bf29cd3fdc7ab533fac514646f0df1d8eb",
+    "data/train-00003-of-00005-ad8bd8bb815e7633.parquet": "9de71bc15d97c95a55f93d91ce45c466b732d9afbb02e0965394db177ab53c50",
+    "data/train-00004-of-00005-a150f4babddbe79b.parquet": "14475d090bee5f262b644cea33d4dccc3c835c010b5ca632a8ca3fab2a5c619e",
+    "data/test-00000-of-00001-f08b6fa457b24f19.parquet": "1a5e53f64df5779b14fa35daecac041cddb6f3f5ceb03dd1d9d19a7c0d00fdb9"
+  },
+  "note": "shard_sha256 uses the original request keys. Use resolved_shard_sha256 for actual filenames. Same file order and bytes.",
+  "resolver_sha256": "ba1ee6918071ff42bad5a6d3be802af92e16dc699deb7ec06496dee0f3e785e9"
+}

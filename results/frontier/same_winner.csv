@@ -1,0 +1,7 @@
+task,subset,seed_draws,temperature,isotonic,temperature_only,isotonic_only,both,neither,diff_pp
+airlines,all,3000,775,2097,239,1561,536,664,44.06666666666667
+airlines,same_initial_winner,966,206,616,58,468,148,292,42.44306418219462
+airlines,different_initial_winner,2034,569,1481,181,1093,388,372,44.8377581120944
+higgs,all,3000,508,2035,159,1686,349,806,50.9
+higgs,same_initial_winner,931,132,584,53,505,79,294,48.5499462943072
+higgs,different_initial_winner,2069,376,1451,106,1181,270,512,51.95746737554374

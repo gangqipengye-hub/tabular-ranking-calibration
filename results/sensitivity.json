@@ -1,0 +1,763 @@
+{
+  "scope": "Post-hoc referee diagnostics on fixed predictions. No retraining.",
+  "python": "3.13.9",
+  "numpy": "2.3.5",
+  "npz_files_verified_against_drive_checksums": 44,
+  "mass_method": "Isotonic. Stable ascending sort in source, reverse or NumPy default_rng(42) permuted row order, common across predictors. Split into 15 equal-count groups with numpy.array_split. Compare with fixed log loss at 12 decimals.",
+  "mass_order_sensitivity": [
+    {
+      "dataset": "airlines",
+      "seed": 42,
+      "mode": "isotonic",
+      "orders": {
+        "source": {
+          "D": 13,
+          "ece_leader": "XGBoost",
+          "ece_order_changes_vs_source": 0,
+          "changed_pairs": [],
+          "ece": {
+            "XGBoost": 0.0011299665647483388,
+            "LightGBM": 0.002643674966412278,
+            "CatBoost": 0.0015490236254870975,
+            "TabularMLP": 0.0020229229242620037,
+            "TabularResNet": 0.0022104583679314967,
+            "PLRResNet": 0.0020695396521654146,
+            "GPR-Net": 0.002809702273814425
+          }
+        },
+        "reverse": {
+          "D": 15,
+          "ece_leader": "CatBoost",
+          "ece_order_changes_vs_source": 6,
+          "changed_pairs": [
+            [
+              "XGBoost",
+              "CatBoost"
+            ],
+            [
+              "XGBoost",
+              "TabularMLP"
+            ],
+            [
+              "XGBoost",
+              "TabularResNet"
+            ],
+            [
+              "LightGBM",
+              "PLRResNet"
+            ],
+            [
+              "TabularResNet",
+              "PLRResNet"
+            ],
+            [
+              "PLRResNet",
+              "GPR-Net"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.0017049404141230864,
+            "LightGBM": 0.0017370261439050006,
+            "CatBoost": 0.001580988484579594,
+            "TabularMLP": 0.0016494984334489726,
+            "TabularResNet": 0.001687731700580217,
+            "PLRResNet": 0.0022003484404510723,
+            "GPR-Net": 0.0020688949099030604
+          }
+        },
+        "shuffle42": {
+          "D": 13,
+          "ece_leader": "CatBoost",
+          "ece_order_changes_vs_source": 4,
+          "changed_pairs": [
+            [
+              "XGBoost",
+              "CatBoost"
+            ],
+            [
+              "LightGBM",
+              "TabularResNet"
+            ],
+            [
+              "LightGBM",
+              "PLRResNet"
+            ],
+            [
+              "TabularResNet",
+              "PLRResNet"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.0015000432085990056,
+            "LightGBM": 0.0016175560031669203,
+            "CatBoost": 0.0012515447391780168,
+            "TabularMLP": 0.0016047605745855122,
+            "TabularResNet": 0.0019691060405612037,
+            "PLRResNet": 0.0019759456877586137,
+            "GPR-Net": 0.002015093501566522
+          }
+        }
+      }
+    },
+    {
+      "dataset": "airlines",
+      "seed": 102,
+      "mode": "isotonic",
+      "orders": {
+        "source": {
+          "D": 11,
+          "ece_leader": "CatBoost",
+          "ece_order_changes_vs_source": 0,
+          "changed_pairs": [],
+          "ece": {
+            "XGBoost": 0.001658438627505845,
+            "LightGBM": 0.002558648369363324,
+            "CatBoost": 0.0014268364570724013,
+            "TabularMLP": 0.0019707690022694193,
+            "TabularResNet": 0.002333555043818555,
+            "PLRResNet": 0.0019106704811255155,
+            "GPR-Net": 0.001971773806345646
+          }
+        },
+        "reverse": {
+          "D": 6,
+          "ece_leader": "GPR-Net",
+          "ece_order_changes_vs_source": 9,
+          "changed_pairs": [
+            [
+              "XGBoost",
+              "CatBoost"
+            ],
+            [
+              "XGBoost",
+              "GPR-Net"
+            ],
+            [
+              "CatBoost",
+              "TabularMLP"
+            ],
+            [
+              "CatBoost",
+              "TabularResNet"
+            ],
+            [
+              "CatBoost",
+              "PLRResNet"
+            ],
+            [
+              "CatBoost",
+              "GPR-Net"
+            ],
+            [
+              "TabularMLP",
+              "TabularResNet"
+            ],
+            [
+              "TabularMLP",
+              "GPR-Net"
+            ],
+            [
+              "PLRResNet",
+              "GPR-Net"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.0016372540950168695,
+            "LightGBM": 0.00309588029692244,
+            "CatBoost": 0.0022334867796641104,
+            "TabularMLP": 0.002041382725072589,
+            "TabularResNet": 0.0018821147939450235,
+            "PLRResNet": 0.0018520348503312473,
+            "GPR-Net": 0.0014419880120383264
+          }
+        },
+        "shuffle42": {
+          "D": 11,
+          "ece_leader": "PLRResNet",
+          "ece_order_changes_vs_source": 6,
+          "changed_pairs": [
+            [
+              "XGBoost",
+              "TabularMLP"
+            ],
+            [
+              "XGBoost",
+              "TabularResNet"
+            ],
+            [
+              "XGBoost",
+              "PLRResNet"
+            ],
+            [
+              "XGBoost",
+              "GPR-Net"
+            ],
+            [
+              "CatBoost",
+              "PLRResNet"
+            ],
+            [
+              "TabularMLP",
+              "GPR-Net"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.0019836510735923387,
+            "LightGBM": 0.0029517198145067535,
+            "CatBoost": 0.0016701697774586777,
+            "TabularMLP": 0.001821650162608354,
+            "TabularResNet": 0.0018859986570631405,
+            "PLRResNet": 0.0015883144108875796,
+            "GPR-Net": 0.0016939629561151725
+          }
+        }
+      }
+    },
+    {
+      "dataset": "airlines",
+      "seed": 202,
+      "mode": "isotonic",
+      "orders": {
+        "source": {
+          "D": 16,
+          "ece_leader": "CatBoost",
+          "ece_order_changes_vs_source": 0,
+          "changed_pairs": [],
+          "ece": {
+            "XGBoost": 0.00228566943587026,
+            "LightGBM": 0.002450264040519228,
+            "CatBoost": 0.001832899249040563,
+            "TabularMLP": 0.0021228708386180372,
+            "TabularResNet": 0.001917761097007955,
+            "PLRResNet": 0.0019650701864841772,
+            "GPR-Net": 0.0024676251411295926
+          }
+        },
+        "reverse": {
+          "D": 11,
+          "ece_leader": "CatBoost",
+          "ece_order_changes_vs_source": 7,
+          "changed_pairs": [
+            [
+              "XGBoost",
+              "TabularMLP"
+            ],
+            [
+              "XGBoost",
+              "TabularResNet"
+            ],
+            [
+              "XGBoost",
+              "PLRResNet"
+            ],
+            [
+              "LightGBM",
+              "TabularResNet"
+            ],
+            [
+              "TabularMLP",
+              "TabularResNet"
+            ],
+            [
+              "TabularResNet",
+              "PLRResNet"
+            ],
+            [
+              "TabularResNet",
+              "GPR-Net"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.0018862194843557395,
+            "LightGBM": 0.0026251054233401823,
+            "CatBoost": 0.0015789146030849362,
+            "TabularMLP": 0.0022908282559950797,
+            "TabularResNet": 0.002889051039436906,
+            "PLRResNet": 0.002134612434770155,
+            "GPR-Net": 0.00279186497114363
+          }
+        },
+        "shuffle42": {
+          "D": 14,
+          "ece_leader": "TabularMLP",
+          "ece_order_changes_vs_source": 8,
+          "changed_pairs": [
+            [
+              "XGBoost",
+              "TabularResNet"
+            ],
+            [
+              "LightGBM",
+              "TabularResNet"
+            ],
+            [
+              "LightGBM",
+              "GPR-Net"
+            ],
+            [
+              "CatBoost",
+              "TabularMLP"
+            ],
+            [
+              "TabularMLP",
+              "TabularResNet"
+            ],
+            [
+              "TabularMLP",
+              "PLRResNet"
+            ],
+            [
+              "TabularResNet",
+              "PLRResNet"
+            ],
+            [
+              "TabularResNet",
+              "GPR-Net"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.001867091121137583,
+            "LightGBM": 0.0024838344393535152,
+            "CatBoost": 0.0017502282977233748,
+            "TabularMLP": 0.0016868282559950795,
+            "TabularResNet": 0.002536698410756014,
+            "PLRResNet": 0.0017773987307604768,
+            "GPR-Net": 0.0023156251411295924
+          }
+        }
+      }
+    },
+    {
+      "dataset": "higgs",
+      "seed": 42,
+      "mode": "isotonic",
+      "orders": {
+        "source": {
+          "D": 11,
+          "ece_leader": "LightGBM",
+          "ece_order_changes_vs_source": 0,
+          "changed_pairs": [],
+          "ece": {
+            "XGBoost": 0.002383726709267067,
+            "LightGBM": 0.0021347453762472555,
+            "CatBoost": 0.0024926064712717036,
+            "TabularMLP": 0.002381456696179481,
+            "TabularResNet": 0.0021588720726910655,
+            "PLRResNet": 0.002517512226690278,
+            "GPR-Net": 0.0021950160632853597
+          }
+        },
+        "reverse": {
+          "D": 10,
+          "ece_leader": "LightGBM",
+          "ece_order_changes_vs_source": 5,
+          "changed_pairs": [
+            [
+              "XGBoost",
+              "CatBoost"
+            ],
+            [
+              "XGBoost",
+              "PLRResNet"
+            ],
+            [
+              "CatBoost",
+              "TabularMLP"
+            ],
+            [
+              "CatBoost",
+              "PLRResNet"
+            ],
+            [
+              "TabularMLP",
+              "PLRResNet"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.0027221072724062717,
+            "LightGBM": 0.0019365799002520915,
+            "CatBoost": 0.002593951903247464,
+            "TabularMLP": 0.002613456696179481,
+            "TabularResNet": 0.0019471505569446526,
+            "PLRResNet": 0.002445512226690278,
+            "GPR-Net": 0.0022242881596892723
+          }
+        },
+        "shuffle42": {
+          "D": 10,
+          "ece_leader": "TabularResNet",
+          "ece_order_changes_vs_source": 5,
+          "changed_pairs": [
+            [
+              "XGBoost",
+              "TabularMLP"
+            ],
+            [
+              "LightGBM",
+              "TabularResNet"
+            ],
+            [
+              "LightGBM",
+              "GPR-Net"
+            ],
+            [
+              "CatBoost",
+              "TabularMLP"
+            ],
+            [
+              "TabularMLP",
+              "PLRResNet"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.0023974854462859123,
+            "LightGBM": 0.002334745376247256,
+            "CatBoost": 0.002478667835122962,
+            "TabularMLP": 0.0025625984346985065,
+            "TabularResNet": 0.002081937238839419,
+            "PLRResNet": 0.002506679432926306,
+            "GPR-Net": 0.002181253826382831
+          }
+        }
+      }
+    },
+    {
+      "dataset": "higgs",
+      "seed": 102,
+      "mode": "isotonic",
+      "orders": {
+        "source": {
+          "D": 5,
+          "ece_leader": "TabularResNet",
+          "ece_order_changes_vs_source": 0,
+          "changed_pairs": [],
+          "ece": {
+            "XGBoost": 0.003131722549481241,
+            "LightGBM": 0.0033552887345304904,
+            "CatBoost": 0.0026181748629415893,
+            "TabularMLP": 0.0028288410657254064,
+            "TabularResNet": 0.0021841971232156583,
+            "PLRResNet": 0.00296363910531155,
+            "GPR-Net": 0.003061670405580891
+          }
+        },
+        "reverse": {
+          "D": 5,
+          "ece_leader": "TabularResNet",
+          "ece_order_changes_vs_source": 4,
+          "changed_pairs": [
+            [
+              "CatBoost",
+              "GPR-Net"
+            ],
+            [
+              "TabularMLP",
+              "PLRResNet"
+            ],
+            [
+              "TabularMLP",
+              "GPR-Net"
+            ],
+            [
+              "PLRResNet",
+              "GPR-Net"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.002991722549481241,
+            "LightGBM": 0.003115288734530489,
+            "CatBoost": 0.0024413231129964265,
+            "TabularMLP": 0.0028821009825869834,
+            "TabularResNet": 0.002108329213818617,
+            "PLRResNet": 0.0026796391053115504,
+            "GPR-Net": 0.002361614165473299
+          }
+        },
+        "shuffle42": {
+          "D": 6,
+          "ece_leader": "TabularResNet",
+          "ece_order_changes_vs_source": 3,
+          "changed_pairs": [
+            [
+              "TabularMLP",
+              "PLRResNet"
+            ],
+            [
+              "TabularMLP",
+              "GPR-Net"
+            ],
+            [
+              "PLRResNet",
+              "GPR-Net"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.002903722549481241,
+            "LightGBM": 0.0034173271134107478,
+            "CatBoost": 0.0025981748629415892,
+            "TabularMLP": 0.0028421009825869833,
+            "TabularResNet": 0.002056329213818617,
+            "PLRResNet": 0.0027036391053115506,
+            "GPR-Net": 0.002613854062113319
+          }
+        }
+      }
+    },
+    {
+      "dataset": "higgs",
+      "seed": 202,
+      "mode": "isotonic",
+      "orders": {
+        "source": {
+          "D": 10,
+          "ece_leader": "LightGBM",
+          "ece_order_changes_vs_source": 0,
+          "changed_pairs": [],
+          "ece": {
+            "XGBoost": 0.0034345509825919186,
+            "LightGBM": 0.0022763648701170174,
+            "CatBoost": 0.003117813317033063,
+            "TabularMLP": 0.002386635855011534,
+            "TabularResNet": 0.002943970205949757,
+            "PLRResNet": 0.0028677212087847475,
+            "GPR-Net": 0.003012905571396268
+          }
+        },
+        "reverse": {
+          "D": 14,
+          "ece_leader": "LightGBM",
+          "ece_order_changes_vs_source": 6,
+          "changed_pairs": [
+            [
+              "CatBoost",
+              "TabularMLP"
+            ],
+            [
+              "CatBoost",
+              "TabularResNet"
+            ],
+            [
+              "CatBoost",
+              "PLRResNet"
+            ],
+            [
+              "CatBoost",
+              "GPR-Net"
+            ],
+            [
+              "TabularResNet",
+              "PLRResNet"
+            ],
+            [
+              "PLRResNet",
+              "GPR-Net"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.003502550982591919,
+            "LightGBM": 0.002178490479134127,
+            "CatBoost": 0.002573813317033063,
+            "TabularMLP": 0.0028026358550115337,
+            "TabularResNet": 0.0028299515018850754,
+            "PLRResNet": 0.003174783271384045,
+            "GPR-Net": 0.0029369055713962685
+          }
+        },
+        "shuffle42": {
+          "D": 11,
+          "ece_leader": "LightGBM",
+          "ece_order_changes_vs_source": 3,
+          "changed_pairs": [
+            [
+              "CatBoost",
+              "PLRResNet"
+            ],
+            [
+              "CatBoost",
+              "GPR-Net"
+            ],
+            [
+              "TabularResNet",
+              "PLRResNet"
+            ]
+          ],
+          "ece": {
+            "XGBoost": 0.0034585509825919188,
+            "LightGBM": 0.002312364870117018,
+            "CatBoost": 0.0029138133170330638,
+            "TabularMLP": 0.0026746358550115332,
+            "TabularResNet": 0.0028257837847587065,
+            "PLRResNet": 0.003131234836550506,
+            "GPR-Net": 0.0031929055713962673
+          }
+        }
+      }
+    }
+  ],
+  "paired_method": "Airlines. Fixed first two observed 15-bin ECE models. Gap is second minus first in unscaled ECE units. In each of 1000 paired draws, use default_rng(9000 + seed), sample with replacement within y=0 then y=1 (417482 negatives and 82518 positives), sharing weights across predictors and modes. Linear percentile endpoints. Ordinary intervals from panels.csv.",
+  "airlines_fixed_class_bootstrap": [
+    {
+      "dataset": "airlines",
+      "seed": 42,
+      "mode": "raw",
+      "ece_leader": "GPR-Net",
+      "runner": "TabularMLP",
+      "observed_gap": 0.0012846316292849935,
+      "reported_ordinary_CI": [
+        -0.00028539488622770755,
+        0.0019787284579150053
+      ],
+      "fixed_class_CI": [
+        0.00015799004592707532,
+        0.0017495191417768318
+      ],
+      "fixed_class_includes_zero": false,
+      "draws_strictly_preferring_first_over_second": 986
+    },
+    {
+      "dataset": "airlines",
+      "seed": 42,
+      "mode": "temperature",
+      "ece_leader": "TabularResNet",
+      "runner": "TabularMLP",
+      "observed_gap": 3.838683690271982e-05,
+      "reported_ordinary_CI": [
+        -0.0007346846412816792,
+        0.0006480744326056343
+      ],
+      "fixed_class_CI": [
+        -0.0007522529824796869,
+        0.0006437417933433205
+      ],
+      "fixed_class_includes_zero": true,
+      "draws_strictly_preferring_first_over_second": 504
+    },
+    {
+      "dataset": "airlines",
+      "seed": 42,
+      "mode": "isotonic",
+      "ece_leader": "CatBoost",
+      "runner": "GPR-Net",
+      "observed_gap": 9.172529369386217e-06,
+      "reported_ordinary_CI": [
+        -0.0006789177994272435,
+        0.0009778637159292872
+      ],
+      "fixed_class_CI": [
+        -0.0007074326001857031,
+        0.001008276037388025
+      ],
+      "fixed_class_includes_zero": true,
+      "draws_strictly_preferring_first_over_second": 630
+    },
+    {
+      "dataset": "airlines",
+      "seed": 102,
+      "mode": "raw",
+      "ece_leader": "GPR-Net",
+      "runner": "TabularMLP",
+      "observed_gap": 0.0009850339134915415,
+      "reported_ordinary_CI": [
+        -0.0004375549235840147,
+        0.0018431130994351229
+      ],
+      "fixed_class_CI": [
+        -2.775837005136117e-05,
+        0.0014889701956051799
+      ],
+      "fixed_class_includes_zero": true,
+      "draws_strictly_preferring_first_over_second": 968
+    },
+    {
+      "dataset": "airlines",
+      "seed": 102,
+      "mode": "temperature",
+      "ece_leader": "PLRResNet",
+      "runner": "TabularMLP",
+      "observed_gap": 5.8329607019003723e-05,
+      "reported_ordinary_CI": [
+        -0.0008944788904952805,
+        0.0007622311991014963
+      ],
+      "fixed_class_CI": [
+        -0.0008718751356707707,
+        0.0008475058391747009
+      ],
+      "fixed_class_includes_zero": true,
+      "draws_strictly_preferring_first_over_second": 434
+    },
+    {
+      "dataset": "airlines",
+      "seed": 102,
+      "mode": "isotonic",
+      "ece_leader": "TabularMLP",
+      "runner": "GPR-Net",
+      "observed_gap": 0.0001982661040356448,
+      "reported_ordinary_CI": [
+        -0.0006276809831060357,
+        0.0010048887257009048
+      ],
+      "fixed_class_CI": [
+        -0.000640658636692383,
+        0.001036781676956545
+      ],
+      "fixed_class_includes_zero": true,
+      "draws_strictly_preferring_first_over_second": 701
+    },
+    {
+      "dataset": "airlines",
+      "seed": 202,
+      "mode": "raw",
+      "ece_leader": "GPR-Net",
+      "runner": "TabularMLP",
+      "observed_gap": 0.0005888846196522736,
+      "reported_ordinary_CI": [
+        -0.0008781750753151113,
+        0.0013057571623032922
+      ],
+      "fixed_class_CI": [
+        -0.00044952189476846986,
+        0.0011105799894350389
+      ],
+      "fixed_class_includes_zero": true,
+      "draws_strictly_preferring_first_over_second": 812
+    },
+    {
+      "dataset": "airlines",
+      "seed": 202,
+      "mode": "temperature",
+      "ece_leader": "TabularMLP",
+      "runner": "TabularResNet",
+      "observed_gap": 4.975241408118375e-06,
+      "reported_ordinary_CI": [
+        -0.0008600610453998707,
+        0.0009108033333407122
+      ],
+      "fixed_class_CI": [
+        -0.0007451089748703076,
+        0.0009676037273423264
+      ],
+      "fixed_class_includes_zero": true,
+      "draws_strictly_preferring_first_over_second": 552
+    },
+    {
+      "dataset": "airlines",
+      "seed": 202,
+      "mode": "isotonic",
+      "ece_leader": "TabularMLP",
+      "runner": "GPR-Net",
+      "observed_gap": 6.543820396406018e-05,
+      "reported_ordinary_CI": [
+        -0.0007384388669082506,
+        0.0008873583997250147
+      ],
+      "fixed_class_CI": [
+        -0.0007801713850909212,
+        0.0008924192974212406
+      ],
+      "fixed_class_includes_zero": true,
+      "draws_strictly_preferring_first_over_second": 573
+    }
+  ],
+  "airlines_intervals_including_zero": 8
+}

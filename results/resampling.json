@@ -1,0 +1,31 @@
+{
+  "numpy": "2.3.5",
+  "rng": "NumPy default_rng PCG64, integers dtype int64, one call per resample",
+  "n": 1000,
+  "arrays": {
+    "airlines_test": {
+      "seed": 26011,
+      "rows": 500000,
+      "max_weight": 12,
+      "sha256": "55a51eb45f33ecec1c4a5ff0417234bbbd9ccb389745f12bcc477556580fa452"
+    },
+    "airlines_cal": {
+      "seed": 26021,
+      "rows": 250000,
+      "max_weight": 11,
+      "sha256": "4d5183e1c75e5453bbd3372223f68146ef4dedfd2f58c0008d6c6891865e46e3"
+    },
+    "higgs_test": {
+      "seed": 26012,
+      "rows": 500000,
+      "max_weight": 11,
+      "sha256": "1dcef94a686c2eef17875ca485a0c30b048a7967cbbf3c9380ece621e7dd5ac9"
+    },
+    "higgs_cal": {
+      "seed": 26022,
+      "rows": 250000,
+      "max_weight": 11,
+      "sha256": "1842fb2755a14ff0649c715ff1bfd690562ba0e3ba06f1460f89c404e762cef7"
+    }
+  }
+}

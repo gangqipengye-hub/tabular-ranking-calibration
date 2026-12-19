@@ -1,0 +1,13 @@
+dataset,variant,reference,q025,median,q975,decreases,same,increases,changed_sets,changed_leaders
+airlines,temperature,raw,-3,0,4,324,177,499,995,2374
+airlines,isotonic,raw,-10,-6,0,948,31,21,1000,2084
+airlines,temperature_refit,raw,-3,0,4,333,199,468,996,2323
+airlines,temperature_refit,temperature,-3,0,2,274,511,215,558,775
+airlines,isotonic_refit,raw,-11,-6,1,945,25,30,1000,2414
+airlines,isotonic_refit,isotonic,-7,-1,7,508,123,369,994,2097
+higgs,temperature,raw,-5,-3,0,947,41,12,1000,2220
+higgs,isotonic,raw,-5,-2,4,684,93,223,1000,2567
+higgs,temperature_refit,raw,-5,-3,0,944,44,12,1000,2167
+higgs,temperature_refit,temperature,-1,0,2,148,682,170,329,508
+higgs,isotonic_refit,raw,-5,-2,5,659,121,220,1000,2566
+higgs,isotonic_refit,isotonic,-6,0,6,423,151,426,971,2035

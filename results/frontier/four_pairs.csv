@@ -1,0 +1,5 @@
+task,mode,loss_choice,ece_choice,preferences,both_on_front,pair_wins_both_metrics,ece_choice_never_first_on_front,original_leaders_stable,original_leaders_stable_and_pair_on_front,original_leaders_stable_but_drop
+airlines,temperature,GPR-Net,PLRResNet,479,479,60,152,17,17,0
+higgs,raw,TabularResNet,PLRResNet,685,685,3,416,406,406,0
+higgs,raw,TabularResNet,GPR-Net,905,599,599,0,599,599,0
+higgs,raw,PLRResNet,GPR-Net,621,406,0,0,599,406,193

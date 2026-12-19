@@ -1,0 +1,53 @@
+{
+  "args": {
+    "bootstrap": 0,
+    "cache": "/content/neucom_data_cache",
+    "datasets": [
+      "airlines",
+      "higgs"
+    ],
+    "mode": "fit",
+    "out": "/content/drive/MyDrive/Neurocomputing_20261219",
+    "seeds": [
+      42,
+      102,
+      202
+    ],
+    "smoke": false,
+    "unit_gate": false
+  },
+  "command": [
+    "/content/neucom_followup_v1/run.py",
+    "--out",
+    "/content/drive/MyDrive/Neurocomputing_20261219",
+    "--cache",
+    "/content/neucom_data_cache",
+    "--seeds",
+    "42",
+    "102",
+    "202"
+  ],
+  "device": {
+    "cuda": "13.0",
+    "device": "cuda",
+    "driver": "580.82.07",
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "vram_bytes": 42405855232
+  },
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "session": "20261219T041948_9db79e",
+  "started": "2026-12-19T04:19:48+00:00",
+  "versions": {
+    "catboost": "1.2.10",
+    "huggingface-hub": "1.33.0",
+    "lightgbm": "4.6.0",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "pyarrow": "23.0.1",
+    "python": "3.13.18",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.16.3",
+    "torch": "2.14.1+cu130",
+    "xgboost": "3.4.1"
+  }
+}

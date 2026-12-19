@@ -1,0 +1,52 @@
+{
+  "lanes": {
+    "cpu": [
+      "LightGBM"
+    ],
+    "exclusive": [
+      "CatBoost"
+    ],
+    "neural": [
+      "TabularMLP",
+      "TabularResNet",
+      "PLRResNet"
+    ],
+    "prior": [
+      "XGBoost",
+      "OOF-XGBoost-Ens",
+      "GPR-Net"
+    ]
+  },
+  "missing_at_start": {
+    "airlines/202": [
+      "CatBoost",
+      "GPR-Net",
+      "LightGBM",
+      "OOF-XGBoost-Ens",
+      "PLRResNet",
+      "TabularMLP",
+      "TabularResNet",
+      "XGBoost"
+    ],
+    "higgs/102": [
+      "CatBoost",
+      "GPR-Net",
+      "LightGBM",
+      "OOF-XGBoost-Ens",
+      "PLRResNet",
+      "TabularResNet"
+    ],
+    "higgs/202": [
+      "CatBoost",
+      "GPR-Net",
+      "LightGBM",
+      "OOF-XGBoost-Ens",
+      "PLRResNet",
+      "TabularMLP",
+      "TabularResNet",
+      "XGBoost"
+    ]
+  },
+  "session": "20261219T045548_e35fa4",
+  "sha256": "fbabd3fa31246eecf1c0b55b8f0905d137c799a8f73ba7541a27ab3c22156b1a"
+}

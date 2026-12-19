@@ -1,0 +1,92 @@
+{
+  "bytes": 99001982,
+  "dataset": "higgs",
+  "info": {
+    "shape_and_hashes": {
+      "cal": {
+        "X_sha256": "16e6dd078af1f2b263e9629942ceeb169f4cd4b40378c60c373c3cb09cfee1c5",
+        "columns": 28,
+        "ids_sha256": "e085cd3fbcbd80f836f994d86c04e8e8e01e9133b02cf324b56870c13eaf7398",
+        "n": 250000,
+        "positive": 132555,
+        "y_sha256": "678a958bd063479ffb6ec588a32e6933f8eb0786e4d007e7eb6f5f333f905d0f"
+      },
+      "stop": {
+        "X_sha256": "d57cb24febfb2efcf883bb93fa02daa8d2b27d165bb8f96bf22d22b552e80f2e",
+        "columns": 28,
+        "ids_sha256": "4cb73143282105b71896268f3c285b0412cd5450f3844fece3f3b933f86a970b",
+        "n": 250000,
+        "positive": 132556,
+        "y_sha256": "847fd77322932bd6cf8cec7f96c45192682f9356e2a6c0897f5642d4cf15ba7b"
+      },
+      "test": {
+        "X_sha256": "8375b68d5c43748a056b2f0206a2117637de29728c1199d5563b9b63433eb102",
+        "columns": 28,
+        "ids_sha256": "f9e41307e3eaced11d18cab9c49489e91834946faa323937a06735790a57f556",
+        "n": 500000,
+        "positive": 264507,
+        "y_sha256": "303b6ae6f9390138a5dfa8c19c10c4ce3c4780ce36d77939f8b25b8fa412877f"
+      },
+      "train": {
+        "X_sha256": "082ade7b3bc69db87ea0e0116e9a51ac8dc382beeec4cbbcf0a0b5f1bcb598df",
+        "columns": 28,
+        "ids_sha256": "2aa15c2b35e8eeb538fd7aeb31f1f5ff03c8f936d2051eafd6ae5062cd135287",
+        "n": 10000000,
+        "positive": 5299505,
+        "y_sha256": "1e62902fd06858d89536c24a5c2ccabea53864c62604ea6fedd624f9823ea22a"
+      }
+    },
+    "source": {
+      "dataset": "higgs",
+      "features": "inputs[0:28]",
+      "note": "shard_sha256 uses the original request keys. Use resolved_shard_sha256 for actual filenames. Same file order and bytes.",
+      "outer_split": "ordered split",
+      "pipeline_sha256": "e5c5fcad007b87b237161484685174d86be6ebd64f5999e26fff93dc79a33a04",
+      "requested_to_resolved": {
+        "data/test-00000-of-00001-f08b6fa457b24f19.parquet": "data/test-00000-of-00001-f08b6fa457b24f19.parquet",
+        "data/train-00000-of-00005-72c7f0393dc7600e.parquet": "data/train-00000-of-00005-72c7f0393dc7600e.parquet",
+        "data/train-00001-of-00005-a8c4127747a73cd7.parquet": "data/train-00001-of-00005-a8c4127747a73cd7.parquet",
+        "data/train-00002-of-00005-ad8bd8bb815e7633.parquet": "data/train-00002-of-00005-084937299d5ac0ac.parquet",
+        "data/train-00003-of-00005-084937299d5ac0ac.parquet": "data/train-00003-of-00005-ad8bd8bb815e7633.parquet",
+        "data/train-00004-of-00005-a150f4babddbe79b.parquet": "data/train-00004-of-00005-a150f4babddbe79b.parquet"
+      },
+      "resolved_shard_sha256": {
+        "data/test-00000-of-00001-f08b6fa457b24f19.parquet": "1a5e53f64df5779b14fa35daecac041cddb6f3f5ceb03dd1d9d19a7c0d00fdb9",
+        "data/train-00000-of-00005-72c7f0393dc7600e.parquet": "350469239e5ad979a21a38ffc132a25fdc36fce8107a9ebdfd1736f54f68ab28",
+        "data/train-00001-of-00005-a8c4127747a73cd7.parquet": "82d494cfb6f478d2f5e4cbcb8a582c8c5954a9899ee3279dcbadc65cc1159cc6",
+        "data/train-00002-of-00005-084937299d5ac0ac.parquet": "3ef30f84960bbd67b784c48dbf0040bf29cd3fdc7ab533fac514646f0df1d8eb",
+        "data/train-00003-of-00005-ad8bd8bb815e7633.parquet": "9de71bc15d97c95a55f93d91ce45c466b732d9afbb02e0965394db177ab53c50",
+        "data/train-00004-of-00005-a150f4babddbe79b.parquet": "14475d090bee5f262b644cea33d4dccc3c835c010b5ca632a8ca3fab2a5c619e"
+      },
+      "revision": "d53733cf80e5059f189f38c1b542d581377629a0",
+      "row_ids": "zero-based positions in ordered training shards then dedicated test",
+      "shard_sha256": {
+        "data/test-00000-of-00001-f08b6fa457b24f19.parquet": "1a5e53f64df5779b14fa35daecac041cddb6f3f5ceb03dd1d9d19a7c0d00fdb9",
+        "data/train-00000-of-00005-72c7f0393dc7600e.parquet": "350469239e5ad979a21a38ffc132a25fdc36fce8107a9ebdfd1736f54f68ab28",
+        "data/train-00001-of-00005-a8c4127747a73cd7.parquet": "82d494cfb6f478d2f5e4cbcb8a582c8c5954a9899ee3279dcbadc65cc1159cc6",
+        "data/train-00002-of-00005-ad8bd8bb815e7633.parquet": "3ef30f84960bbd67b784c48dbf0040bf29cd3fdc7ab533fac514646f0df1d8eb",
+        "data/train-00003-of-00005-084937299d5ac0ac.parquet": "9de71bc15d97c95a55f93d91ce45c466b732d9afbb02e0965394db177ab53c50",
+        "data/train-00004-of-00005-a150f4babddbe79b.parquet": "14475d090bee5f262b644cea33d4dccc3c835c010b5ca632a8ca3fab2a5c619e"
+      },
+      "sizes": [
+        10000000,
+        250000,
+        250000,
+        500000
+      ],
+      "smoke": false,
+      "source": "https://huggingface.co/datasets/jxie/higgs",
+      "target": "label",
+      "validation_split": "50/50 stratified seed 42, stop and calibration disjoint",
+      "version": "d53733cf80e5059f189f38c1b542d581377629a0",
+      "width": 28
+    }
+  },
+  "model": null,
+  "schema": "binary-v1",
+  "seed": null,
+  "sha256": "dbb18abb2ff9c5b6a7d2640389f71e34b243933f932a3134092bfeb3e5e83fb4",
+  "smoke": false,
+  "split": "f781cafc9f7502ff34d1f5e9dee4756f0142a035ef328a802fc73eb54583148a",
+  "time": "2026-12-19T04:33:03+00:00"
+}

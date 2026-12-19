@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.key
+*.pem
+/row_outputs.zip
+/original_npz/
+/qa/
+/scratch/
+*.exe
+*.dll
+*.so
+*.o

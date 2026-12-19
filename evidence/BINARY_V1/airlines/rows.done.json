@@ -1,0 +1,87 @@
+{
+  "bytes": 90001982,
+  "dataset": "airlines",
+  "info": {
+    "shape_and_hashes": {
+      "cal": {
+        "X_sha256": "bb02161abeb57459ecc4ee7d3128ef3a7ac0c23f25652e99e68219970695f7b7",
+        "columns": 18,
+        "ids_sha256": "3409ffa03f8cd1110bee51b5bc9d9ea4e5ebcc4990966662030a52fcca664e13",
+        "n": 250000,
+        "positive": 41259,
+        "y_sha256": "a7051db0ebd1a95b0ae315b939b60e235b016c42bc5151045d5be27bbac8cc58"
+      },
+      "stop": {
+        "X_sha256": "8bc17cec83212f23d95cd9e0e5fabf3c6b2b3844cebdc2f48d9fa066c628383e",
+        "columns": 18,
+        "ids_sha256": "9e8e107ae7cf670f68d8f4c6bd0a1c9cfd6f7c66b71e7b3066d54499dd7d91b8",
+        "n": 250000,
+        "positive": 41259,
+        "y_sha256": "13a454307432a77bc89b36d5e56cc819b560efe8bba690408b8ee313718630c2"
+      },
+      "test": {
+        "X_sha256": "c2157cd68982b70d316db91621dfa5f606d970cc0830059e23edd838449d7a28",
+        "columns": 18,
+        "ids_sha256": "50ca3a737103aba3f0061569c1dba2d3208c55a1e4e239b26a5f02021684689e",
+        "n": 500000,
+        "positive": 82518,
+        "y_sha256": "06786163d2ff5d673c57328204eb51c7d9574a25623a99003663299486e8872a"
+      },
+      "train": {
+        "X_sha256": "aa1890db681b1ab8e191b440af98b81fb23c8bd5d8c051e0c72c55b1fb20579f",
+        "columns": 18,
+        "ids_sha256": "003d9f930f7a25d4082a19e80a117df7c444dfc2f198356f4b7580c2f5c672b9",
+        "n": 9000000,
+        "positive": 1485320,
+        "y_sha256": "e3b1d1ad035dbad29fd6cf9e74592c11eb1d4c43e63e4242416099ecd209de9f"
+      }
+    },
+    "source": {
+      "dataset": "airlines",
+      "features": [
+        "month",
+        "month_sin",
+        "month_cos",
+        "day",
+        "weekday",
+        "weekday_sin",
+        "weekday_cos",
+        "dep_HHMM",
+        "arr_HHMM",
+        "arr_minus_dep_HHMM",
+        "distance",
+        "log1p_carrier",
+        "log1p_origin",
+        "log1p_dest",
+        "log1p_route",
+        "carrier_ordinal",
+        "origin_ordinal",
+        "dest_ordinal"
+      ],
+      "outer_split": "stratified seed 42 twice",
+      "parquet_etag": "\"90650568bb6491c813e8e230cf13eefb\"",
+      "parquet_sha256": "cecbd882816be5936646a75b59416b57240e3be0addc3cc8255449632390d6d2",
+      "pipeline_sha256": "e5c5fcad007b87b237161484685174d86be6ebd64f5999e26fff93dc79a33a04",
+      "row_ids": "zero-based original Parquet positions",
+      "sizes": [
+        9000000,
+        250000,
+        250000,
+        500000
+      ],
+      "smoke": false,
+      "source": "https://data.openml.org/datasets/0004/42728/dataset_42728.pq",
+      "target": "DepDelay >= 15",
+      "validation_split": "50/50 stratified seed 42, stop and calibration disjoint",
+      "version": "OpenML 42728 v1",
+      "width": 18
+    }
+  },
+  "model": null,
+  "schema": "binary-v1",
+  "seed": null,
+  "sha256": "9c44cd39089d69ff0d48e057546413af7fb7c734a47b129da30112c26f5474fa",
+  "smoke": false,
+  "split": "13428ae5c14ee26d3138275be351894510f40aa833d2baad0e9072fd540d5eff",
+  "time": "2026-12-19T04:20:19+00:00"
+}

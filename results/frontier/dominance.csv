@@ -1,0 +1,3 @@
+contrast,eligible,any_hit,hit_seed_42,hit_seed_102,hit_seed_202,exactly_0_seeds,exactly_1_seeds,exactly_2_seeds,exactly_3_seeds,median_max_gap,gt_100_millionths,gt_500_millionths,gt_1000_millionths
+Res_GPR_pair_retained,905,306,57,26,269,599,263,40,3,0.00026468264549999983,242,68,5
+both_original_leaders_retained,599,193,67,128,37,406,156,35,2,0.00025819688999999995,152,39,3
