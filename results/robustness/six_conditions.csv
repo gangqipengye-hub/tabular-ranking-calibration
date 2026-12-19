@@ -1,0 +1,7 @@
+task,method,eligible,changed,same_model_changed_at_least_two_seeds,avg_eligible,avg_changed,both_eligible,avg_changed_given_both
+airlines,raw,699,0,0,881,0,699,0
+airlines,temperature,28,25,3,276,0,7,0
+airlines,isotonic,95,86,37,319,0,6,0
+higgs,raw,599,349,72,932,108,599,76
+higgs,temperature,68,0,0,334,0,12,0
+higgs,isotonic,33,24,0,389,0,16,0

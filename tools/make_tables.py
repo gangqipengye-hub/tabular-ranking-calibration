@@ -64,7 +64,7 @@ selected=[('airlines','raw','XGBoost','TabularMLP'),('airlines','raw','LightGBM'
           ('airlines','isotonic','LightGBM','PLRResNet'),('higgs','raw','TabularResNet','GPR-Net'),
           ('higgs','temperature','XGBoost','CatBoost'),('higgs','temperature','TabularMLP','GPR-Net')]
 def fmt(x):return f'{int(x):,}'
-begin('Directions',r'Observed preferences and retention out of 1,000 test draws. The first classifier in each pair had lower log loss and the second lower ECE. Panel A gives the minimum absolute gap across seeds for each metric ($\times 1{,}000$) and the draws retaining both preferences within each seed. Panel B uses shared draws. Each event must hold at all three seeds. Opposite allows either direction of disagreement. Loss, ECE and Both require the corresponding original preferences.','directions','lllrrrrr','footnotesize')
+begin('Directions',r'Observed preferences and retention out of 1,000 test draws. The first classifier in each pair had lower log loss and the second lower ECE. Panel A gives the minimum absolute gap across seeds for each metric ($\times 1{,}000$) and the draws retaining both preferences within each seed. Panel B uses shared draws. Each event must hold at all three seeds. Opposite allows either direction of disagreement. Loss, ECE and Both require the corresponding original preferences.','directions','lllrrrrr','footnotesize','!htb')
 emit(r'\multicolumn{8}{@{}l}{\textit{A. Original gaps and separate within-seed draws}} \\[2pt]')
 row('','','',r'\multicolumn{2}{c}{Min. gap}',r'\multicolumn{3}{c}{Within seed}')
 emit(r'\cmidrule(lr){4-5}\cmidrule(lr){6-8}')
@@ -108,8 +108,8 @@ for r in counts:
     row(labels[d],labels[m],fmt(k),f'{100*k/n:.1f}'+r'\%',f"{float(r['switched_after_median']):.6f}",
         fmt(r['over_1milli_after'])+'/'+fmt(k),f"{100*int(x['switched'])/int(x['n']):.1f}"+r'\%')
 end()
-begin('Binning',r'How many of the same pairs reverse across training seeds? Each entry gives three reversal counts in seed order 42, 102, 202 followed by the size of their intersection in bold. Equal-mass bins either split equal probabilities or keep them together.','bins','llccc','footnotesize')
-row('Task','Map','Width','Mass, split','Mass, intact')
+begin('Binning',r'How many of the same pairs reverse across training seeds? Each entry gives three reversal counts in seed order 42, 102, 202 followed by the size of their intersection in bold. Equal-mass bins either split equal probabilities or keep them together. The last column counts pairs whose ECE order differs between the two equal-mass rules at each seed.','bins','llcccc','footnotesize')
+row('Task','Map','Width','Split','Intact','Changed')
 bin_data={(v['task'],v['mode'],v['estimator']):v for v in extra('binning_overlap')}
 for d in ds:
     emit(r'\midrule')
@@ -118,7 +118,7 @@ for d in ds:
         for rule in ['ece15','ece15_equal_mass','ece15_equal_mass_keep_ties']:
             q=bin_data[d,mode,rule]
             cells.append(', '.join(q['D'+s] for s in seeds)+r'\quad\textbf{'+q['common']+'}')
-        row(labels[d] if mode=='raw' else '',labels[mode],*cells)
+        row(labels[d] if mode=='raw' else '',labels[mode],*cells,', '.join(pan[d,s,mode]['ties_effect'] for s in seeds))
 end()
 J={(v['task'],v['seed'],v['mode']):float(v['median_J']) for v in extra('set_overlap')}
 begin('PairedLeads',r'Observed ECE gap (runner-up minus first) and pointwise paired 95\% percentile interval, both multiplied by $1{,}000$. $D$ gives the observed count and its bootstrap percentiles (2.5 and 97.5). Same $D$ and Same $R$ count matches of the number and set of reversals in 1,000 draws. $J$ is the median Jaccard similarity to the original set.','leads','lrllrrrrrr','footnotesize')
@@ -154,6 +154,30 @@ event_names={'GPR_exit':'GPR-Net left','PLR_exit':'PLRResNet left','MLP_entry':'
 for a in extra('frontier/margins'):
     if a['event']=='PLR_exit':emit(r'\midrule')
     row(event_names[a['event']],a['changed']+'/'+a['eligible'],a['exactly_1'],a['exactly_2'],a['exactly_3'],f"{float(a['median_max_ECE']):.6f}",a['gt_0005'],a['gt_001'])
+end()
+# Conditional changes under two aggregation rules and five partitions.
+begin('AggregationRules',r'Changes in the Pareto frontier for all six settings. Each rule starts with 1,000 shared test draws. Eligibility requires both original leaders to stay first at each seed (left) or by mean score (right). A change on the left can occur at any seed. On the right we compare frontiers after averaging scores. Each percentage uses its own eligible draws.','aggregation','llrrrrrr','footnotesize')
+emit(r' & & \multicolumn{3}{c}{Individual fits} & \multicolumn{3}{c}{Mean scores} \\',r'\cmidrule(lr){3-5}\cmidrule(lr){6-8}')
+row('Task','Map',*(['Eligible','Changed',r'\%']*2))
+for a in extra('robustness/six_conditions'):
+    if a['method']=='raw':emit(r'\midrule')
+    block=[]
+    for prefix in ('','avg_'):
+        elig=int(a[prefix+'eligible'])
+        hit=int(a[prefix+'changed'])
+        block.extend([elig,hit,format(100*hit/elig,'.1f')])
+    row(labels[a['task']] if a['method']=='raw' else '',labels[a['method']],*block)
+end()
+begin('GridSensitivity',r'Uncalibrated HIGGS with different equal-width grids. We count draws that preserve both leaders at all three seeds. The middle four columns give counts and percentages for each grid. The last two use the same 243 draws meeting this condition on all five grids. Changes are relative to the original frontier for that grid and seed.','grids','rrrrrrr','footnotesize')
+emit(r' & \multicolumn{4}{c}{Grid-specific draws} & \multicolumn{2}{c}{Common draws} \\',r'\cmidrule(lr){2-5}\cmidrule(lr){6-7}')
+row('Bins','Eligible','Any seed',r'\%','All three','Any seed','All three')
+emit(r'\midrule')
+common={int(a['width']):a for a in extra('robustness/bins_common')}
+for a in extra('robustness/bins'):
+    k=int(a['width_bins'])
+    b=common[k]
+    assert int(b['common_eligible'])==243
+    row(k,a['eligible'],a['any_change'],format(float(a['rate_pct']),'.1f'),a['all_change'],b['any_change'],b['all_seeds'])
 end()
 (base/'paper').mkdir(exist_ok=True)
 (base/'paper/tables_auto.tex').write_text('\n'.join(out)+'\n',encoding='utf8',newline='\n')

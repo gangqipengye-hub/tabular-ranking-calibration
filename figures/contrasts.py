@@ -71,14 +71,16 @@ def changes():
     fig.subplots_adjust(left=.15,right=.973,top=.776,bottom=.185,wspace=.095)
     for k,(d,ax) in enumerate(zip(datasets,axs)):
         ax.set_title(['Airlines','HIGGS'][k],loc='left',pad=8)
+        ax.tick_params(labelsize=9)
+        ax.set_axisbelow(True)
         ax.set_xlim(-1.12,.84)
         ax.set_ylim(-12.4,2.1)
         ax.set_yticks([-10,-8,-6,-4,-2,0,2])
         ax.set_xticks([-1,-.5,0,.5])
         ax.axvspan(0,.84,ymin=0,ymax=12.4/14.5,color='#fcf0e9',zorder=-3)
         ax.grid(lw=.52,color=grid,zorder=-2)
-        ax.axvline(0,lw=.9,color=ink,zorder=0)
-        ax.axhline(0,lw=.9,color=ink,zorder=0)
+        ax.axvline(0,lw=.8,color=ink,zorder=1.3)
+        ax.axhline(0,lw=.8,color=ink,zorder=1.3)
         def pool(m):
             return {(r['model'],r['seed']):r for r in rows if r['dataset']==d and float(r['eps'])==1e-15 and r['mode']==m}
         raw=pool('raw')
@@ -88,12 +90,14 @@ def changes():
             x,y=[[(float(raw[i][key])-float(r[key]))*(-1000) for i,r in pts.items()] for key in ['loss','ece']]
             assert min(x)>-1.12 and max(x)<.84 and min(y)>-12.4 and max(y)<2.1
             ax.scatter(x,y,c=colors[j],s=25 if j==1 else 34,marker=symbols[j],edgecolors='white',linewidths=.42,alpha=.88,zorder=4-j)
-        ax.text(.085,-11.65,'Lower ECE\nHigher loss',fontsize=8,color='#8c3c1c',ha='left',va='bottom')
-    axs[0].set_ylabel('Change in ECE × 1,000')
-    fig.text(.565,.035,'Change in log loss × 1,000',ha='center',fontsize=9)
+        ax.text(.42,-11.65,'Lower ECE\nHigher loss',fontsize=9.2,color='#813719',ha='center',va='bottom',
+                bbox={'facecolor':'#fcf0e9','edgecolor':'none','pad':1.5})
+    axs[0].set_ylabel('Change in ECE × 1,000',fontsize=9.5)
+    fig.text(.565,.045,'Change in log loss × 1,000',ha='center',fontsize=9.5)
     legend(fig,[1,2],.89)
     save(fig,'fig5_score_changes')
 
+@matplotlib.rc_context({'hatch.linewidth':.62,'axes.labelsize':9.5})
 def counts():
     fig,axs=plt.subplots(1,2,figsize=(5.68,3.15),gridspec_kw={'width_ratios':[1.22,1]})
     fig.subplots_adjust(left=.152,right=.979,bottom=.225,top=.851,wspace=.30)
@@ -103,13 +107,17 @@ def counts():
     b.set_title('Net error by seed',loc='left',pad=9)
     for ax in axs:
         ax.axhline(0,color=ink,lw=.8)
+        ax.tick_params(labelsize=9)
         ax.set_axisbelow(True)
         ax.grid(axis='y',lw=.55,color=grid)
+    # Distinct fills and a vector hatch keep the series identifiable in grayscale.
+    # No edge stroke, so an empty bin cannot appear as a short bar.
+    styles=[dict(facecolor=colors[0],edgecolor='none',linewidth=0),
+            dict(facecolor='#f9ceae',edgecolor='#a4411d',hatch='////',linewidth=0)]
     for j,m in enumerate(['XGBoost','GPR-Net']):
-        c=[colors[0],colors[2]][j]
-        a.bar(np.arange(1,16)+.2*(j*2-1),s[m]['bin_errors'],width=.40,color=c,label=m)
+        a.bar(np.arange(1,16)+.2*(j*2-1),s[m]['bin_errors'],width=.40,label=m,**styles[j])
         vals=[load('airlines',seed)['modes']['raw']['metrics'][m]['signed_count'] for seed in seeds]
-        b.bar(np.arange(3)+.174*(j*2-1),vals,width=.34,color=c)
+        b.bar(np.arange(3)+.174*(j*2-1),vals,width=.34,**styles[j])
     a.set_xlim(.2,15.8)
     a.set_xticks([1,3,5,7,9,11,13,15])
     a.set_yticks([-500,-250,0,250,500,750])
@@ -119,6 +127,6 @@ def counts():
     b.set_ylim(-220,8)
     b.set_xticks([0,1,2],[str(x) for x in seeds])
     b.set_xlabel('Training seed')
-    a.legend(frameon=False,fontsize=8.2,loc='upper right',handlelength=1.05,handletextpad=.5)
+    a.legend(frameon=False,fontsize=9.2,loc='upper right',handlelength=1.25,handletextpad=.5)
     save(fig,'fig6_cancellation')
 if __name__=='__main__':prior();changes();counts()

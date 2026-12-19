@@ -1,0 +1,6 @@
+width_bins,seeds,eligible,any_change,all_change,rate_pct,observed_ece_winners,observed_fronts,one_seed,two_seeds
+5,42|102|202,834,407,9,48.8,GPR-Net|GPR-Net|GPR-Net,TabularResNet+PLRResNet+GPR-Net|TabularResNet+PLRResNet+GPR-Net|TabularResNet+PLRResNet+GPR-Net,358,40
+10,42|102|202,761,491,18,64.52,GPR-Net|GPR-Net|GPR-Net,TabularResNet+PLRResNet+GPR-Net|TabularResNet+PLRResNet+GPR-Net|TabularResNet+PLRResNet+GPR-Net,408,65
+15,42|102|202,599,349,16,58.26,GPR-Net|GPR-Net|GPR-Net,TabularResNet+PLRResNet+GPR-Net|TabularResNet+PLRResNet+GPR-Net|TabularResNet+PLRResNet+GPR-Net,266,67
+20,42|102|202,460,369,12,80.22,GPR-Net|GPR-Net|GPR-Net,TabularResNet+PLRResNet+GPR-Net|TabularMLP+TabularResNet+PLRResNet+GPR-Net|TabularResNet+PLRResNet+GPR-Net,254,103
+30,42|102|202,369,263,19,71.27,GPR-Net|GPR-Net|GPR-Net,TabularResNet+PLRResNet+GPR-Net|TabularResNet+PLRResNet+GPR-Net|TabularResNet+PLRResNet+GPR-Net,172,72

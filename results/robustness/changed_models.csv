@@ -1,0 +1,8 @@
+model,n1,n2,n3
+XGBoost,0,0,0
+LightGBM,0,0,0
+CatBoost,0,0,0
+TabularMLP,186,26,11
+TabularResNet,0,0,0
+PLRResNet,156,35,2
+GPR-Net,0,0,0

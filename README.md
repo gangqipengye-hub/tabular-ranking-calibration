@@ -1,24 +1,43 @@
 # When Log Loss and Calibration Error Disagree on Tabular Classifiers
 
-[Release v1.0.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.0.0) · [Training code](evidence/BINARY_V1/source) · [Test scores](evidence/BINARY_V1/scores.csv) · [Frontier analysis](tools/frontier.py) · [Results by task](results/frontier/stable_leaders.csv)
+[Release v1.1.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.1.0) · [Training setup](tools/prepare_training.py) · [Observed scores](evidence/BINARY_V1/scores.csv) · [Six settings](results/robustness/six_conditions.csv) · [Binning checks](results/robustness/bins.csv)
 
-We compare seven classifiers on Airlines and HIGGS across three training seeds. Each task has 1,000 shared test resamples. We examine log loss and expected calibration error (ECE) in 15 equal-width bins before calibration, after temperature scaling and after isotonic regression.
+We compare log loss with expected calibration error (ECE) on Airlines and HIGGS. The seven classifiers share 1,000 paired test draws across three training seeds. A separate five-fold tree ensemble serves as a control.
 
-On uncalibrated HIGGS, both original leaders stayed first at all three seeds in 599 of the 1,000 resamples. In 349 of those 599, a classifier entered or left the Pareto frontier at one or more seeds. In 266 of the 349, the change affected only one seed. These counts describe the recorded fits and splits. See the [seed and margin breakdown](results/frontier/margins.csv), [individual draws](results/frontier/higgs_draws.csv) and [calibration refit comparisons](results/frontier/same_winner.csv).
+On uncalibrated HIGGS, both metric leaders stayed first at each seed in 599 draws. The set of undominated classifiers changed at one or more seeds in 349 of those draws, but in only 76 when we averaged each classifier's two scores separately across seeds. The [matched counts](results/robustness/higgs_matched.csv) describe the same 599 draws. The mean-score rule alone retained both leaders in 932 draws, with 108 changes. Among the six settings, only uncalibrated HIGGS showed a change under that rule. The aggregation and binning checks are post hoc and conditional on these fitted models.
 
-## Choose a reproduction path
+## Choose your starting point
 
-| Goal | Files |
-| --- | --- |
-| Check published scores and redraw figures | Clone the repository at tag `v1.0.0` or download [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.0.0/reproducibility.zip). The 126 score arrays, computation scripts and reference results are included. |
-| Repeat the resampling from model outputs | Also obtain [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.0.0/row_outputs.zip) (1.58 GB). The [row-level guide](ROW_OUTPUTS.md) describes 80 original NPZ files with split identifiers, labels, logits, probabilities and fold outputs. No original feature tables or trained weights are distributed. |
-| Inspect the original training | Start with [recorded training source](evidence/BINARY_V1/source), [protocol](evidence/BINARY_V1/protocol.json), [versions](evidence/BINARY_V1/versions.json) and the [runner archive](evidence/A100_source.zip). The five-fold tree ensemble serves as a separate control. Training is not needed to reproduce the score analysis. |
+**CPU analysis.** Clone this repository at tag `v1.1.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.1.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 resampled score arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
 
-Download [SHA256SUMS.txt](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.0.0/SHA256SUMS.txt) from the release to check the two ZIP files. Each archive also includes its own manifest of extracted files. Verify checksums before running scripts in a working copy. The scripts overwrite derived outputs.
+**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.1.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. These payloads match v1.0.0. Only the guide and its checksum changed. The raw feature matrices and trained weights are excluded.
 
-The Airlines source is [OpenML 42728](https://www.openml.org/d/42728) (CC0, US Bureau of Transportation Statistics records). The [UCI HIGGS dataset](https://doi.org/10.24432/C5V312) by P. Baldi, P. Sadowski and D. Whiteson is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We used the [pinned Parquet snapshot](https://huggingface.co/datasets/jxie/higgs/tree/d53733cf80e5059f189f38c1b542d581377629a0), partitioned the data and derived row identifiers and model predictions. See [source notes and transformations](ROW_OUTPUTS.md) for details. These terms apply to the respective source data.
+1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.1.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
+2. Use a separate analysis directory. Each ZIP also contains its own file called `SHA256SUMS.txt`. Keep all three manifests separate. From the analysis root, verify the analysis contents before regeneration. Run `python -B tools/package_rows.py --verify row_outputs.zip` after placing the intact row ZIP there.
+3. For the original from-row replay, extract **only** the `original_npz/` subtree of the row archive into that directory. Keep the intact ZIP for the edge and binning checks. See [the row-level guide](ROW_OUTPUTS.md). Use copies because the analysis commands regenerate derived files.
 
-The analysis below uses the archive root as its working directory. The original experiment records are in `evidence/BINARY_V1`. The `results` directory contains derived statistics and score arrays. Evaluation runs on CPU.
+**Independent training.** The [source snapshot](evidence/BINARY_V1/source) and [archived notebook](evidence/A100_source.zip) retain two historical HIGGS filename errors. Use the corrected entry point below to start from an empty cache. Keep the archived source intact for CPU replay.
+
+```text
+python -B tools/prepare_training.py --check-only
+python -B tools/prepare_training.py ../fresh-training
+```
+
+These commands use the Python standard library. They check four original modules, all six ordered HIGGS filenames and their recorded hashes against the [resolution record](evidence/BINARY_V1/higgs_resolution.json). They place [the corrected loader](evidence/corrected_data_pipeline.py) only in a new directory. These offline checks do not download the shards or verify the remote payloads. The training loader verifies the actual file digests at download time.
+
+In a separate training environment, install the dependencies listed in the staged `requirements.txt`, including PyArrow, huggingface-hub and GPU-enabled PyTorch and XGBoost. See [recorded versions](evidence/BINARY_V1/versions.json). Inspect `python -B ../fresh-training/run.py --help` before starting. The following optional command downloads data and trains models. It requires GPU resources and is outside the CPU reproduction path.
+
+```text
+python -B ../fresh-training/run.py --mode fit --out ../fresh-training/output --cache ../fresh-training/cache
+```
+
+Keep new outputs and checksums separate from the release. The original fits used an A100 and CPU LightGBM. These commands describe a serial entry point for fresh fits. They do not promise byte-identical results on different machines.
+
+## Sources and environments
+
+The Airlines source is [OpenML 42728](https://www.openml.org/d/42728) (CC0, US Bureau of Transportation Statistics records). The executable label is `DepDelay >= 15` with no unit conversion. The source descriptions differ on units, as detailed in [ROW_OUTPUTS.md](ROW_OUTPUTS.md). D. Whiteson deposited [UCI HIGGS](https://doi.org/10.24432/C5V312) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original study was by P. Baldi, P. Sadowski and D. Whiteson. We used the [pinned Parquet snapshot](https://huggingface.co/datasets/jxie/higgs/tree/d53733cf80e5059f189f38c1b542d581377629a0), partitioned the observations and derived model outputs. The stated terms apply to the respective source data.
+
+The original environment used NumPy 2.4.6 and scikit-learn 1.6.1. The [CPU replay environment](evidence/cpu_versions.json) used NumPy 2.3.5 and scikit-learn 1.9.1. Both used SciPy 1.16.3. All commands below assume the analysis root as the working directory.
 
 ## Rebuild the article tables, plots and numerical diagnostics
 
@@ -36,6 +55,7 @@ python -B tools/validate_reference.py
 python -B tools/independent_joint.py
 python -B tools/selection.py
 python -B tools/frontier.py
+python -B tools/aggregate_scores.py
 python -B tools/make_tables.py
 python -B figures/primary.py
 python -B figures/contrasts.py
@@ -46,7 +66,22 @@ The independent check recomputes paired counts from 126 score arrays and writes 
 
 The audit_session report refers to the archived training summary. The later bootstrap files are separate. The original 1,000 paired draws per training seed are in evidence/BINARY_V1/TASK/SEED/rank_draws.npz. Test multiplicities in that analysis were shared across models and maps within a training seed. Its seed-specific draws must not be aligned across training seeds. The set-level overlap, within-seed directional retention, counting arguments and constant controls are rebuilt by audit_review.py. The constants in the two post-hoc comparisons are the analytic full-calibration optima for these two tasks.
 
-For exact score reproduction on the supplied draws the results directory is sufficient. To verify the original NPZ files, download row_outputs.zip from the same release, verify it with `python -B tools/package_rows.py --verify row_outputs.zip`, and extract it alongside this package. See ROW_OUTPUTS.md. The commands below assume original_npz/airlines and original_npz/higgs. Neither these files nor the binaries compiled locally are present in the lightweight analysis ZIP.
+## Reproduce the aggregation and binning checks
+
+[aggregate_scores.py](tools/aggregate_scores.py) reconstructs frontiers by ranking individual fits and by ranking the arithmetic means of log loss and ECE across seeds. Averaging precedes rounding to 12 decimals. It never pools predicted probabilities. Each rule compares a resampled frontier with its own original frontier. A draw qualifies under a rule only when both original metric leaders remain first. For individual fits this must hold at all three seeds. A change at any one seed is counted once per draw.
+
+* [six_conditions.csv](results/robustness/six_conditions.csv) gives separate and joint denominators. [higgs_matched.csv](results/robustness/higgs_matched.csv) cross-tabulates the two change indicators on the same draws. [higgs_eligible.csv](results/robustness/higgs_eligible.csv) uses zero-based draw indices.
+* [switches.csv](results/robustness/switches.csv) counts ECE leader changes after recalibration, both per fit and by mean score. The new and old leaders are compared using the refitted maps on the same test draw.
+* [bin_sensitivity.py](tools/bin_sensitivity.py) checks 21 HIGGS raw predictors against stored labels, hashes and the 1,000 shared test draws. It checks each row's bin assignment against direct grouping on each grid. Signed errors from 60 fine bins are added before taking absolute values. The 15-bin calculation is checked against all 21,000 saved ECE values. Log loss stays fixed across grids.
+* [seed_subsets.csv](results/robustness/seed_subsets.csv) rescreens retained seeds. [bins_draws.csv](results/robustness/bins_draws.csv) uses one-based draw numbers. [bins_common.csv](results/robustness/bins_common.csv) compares the 243 draws eligible on all grids, with each grid's own observed frontier.
+
+The score-only workflow above reads the archived grid results. To regenerate those results from the intact row archive, run the following commands with Python 3.13, NumPy and g++ with C++17 support. The temporary weight file uses about 500 MB.
+
+```sh
+python -B tools/bin_sensitivity.py row_outputs.zip
+python -B tools/aggregate_scores.py
+python -B tools/make_tables.py
+```
 
 ## Follow the pairwise choices and the effect of refitting
 
@@ -70,7 +105,7 @@ The command python -B tools/frontier.py reads scores.csv and the 126 draw arrays
 
 ## Recompute the two joint sensitivity analyses from raw row outputs
 
-Start from another fresh extraction and move the two task folders under results to a separate reference directory, leaving the rest of results intact. This is essential for a fresh computation because the score scripts resume completed model files. The sampler writes approximately 1.5 GB of temporary arrays under qa/weights. Use a C++17 compiler available as g++ (validated with GCC 15.1.0, MinGW-w64 x86-64 on Windows). Run scripts from the root in this order.
+For the full joint replay, start from another fresh analysis copy with only the original_npz/ subtree extracted from the row ZIP and move the two task folders under results to a separate reference directory, leaving the rest of results intact. This is essential for a fresh computation because the score scripts resume completed model files. The sampler writes approximately 1.5 GB of temporary arrays under qa/weights. Use a C++17 compiler available as g++ (validated with GCC 15.1.0, MinGW-w64 x86-64 on Windows). Run scripts from the root in this order.
 
 ```sh
 python -B tools/prepare_weights.py
@@ -88,7 +123,7 @@ python -B tools/sensitivity.py --raw original_npz
 
 1. The sampler saves 1,000 rows of multiplicities for each independent stream. Test streams use 26011 (Airlines) and 26012 (HIGGS). Calibration streams use 26021 and 26022. Each draw has exactly 500,000 test cases and 250,000 calibration cases with replacement. Within a task the same weight vector is used across seeds, models and methods. The two analyses share test weights. There are 2,000 task-specific paired draw indices, not two independent sets of test replicates.
 2. Each TASK/SEED/MODEL_fixed.npy contains 1,000 rows with pairs of log loss and 15-bin ECE, in raw, temperature and isotonic order. Each corresponding MODEL_refit.npy contains pairs for the refitted temperature and isotonic maps, followed by the fitted temperature. The two isotonic columns in MODEL_refit.npy are an integer-pooling sensitivity analysis. The primary isotonic values come from MODEL_iso_scipy.npy (log loss, ECE, number of fitted levels within numerical tolerance of internal cuts). This second calculation uses the SciPy PAV implementation of the reference scikit-learn version for every draw. Tiny rounding differences in a common probability exactly on a cut can change bin membership. results/pav_sensitivity.csv quantifies the effect. Training parameters remain fixed. The seven models define 21 pairs. The extra prior is kept outside the joint ranking analyses.
-3. The refit code uses integer multiplicities, solves the bounded convex loss in inverse temperature using safeguarded Newton steps, and fits weighted isotonic regression with pooled adjacent violators. It treats equal inputs jointly, uses linear interpolation between adjacent blocks and clips the fitted map outside its domain. The temperature bound is the same as the original log-temperature interval. The original fit initializes the optimizer. The scoring grid and probability clipping follow the original experiment. On 46 selected model-draw combinations, the independent scorer explicitly repeats calibration rows and uses the original SciPy and scikit-learn routines. The maximum absolute differences for 10 scores and temperature appear in results/validation.json. Small solver and floating-point differences are expected.
+3. The refit code uses integer multiplicities, solves the bounded convex loss in inverse temperature using safeguarded Newton steps, and fits weighted isotonic regression with pooled adjacent violators. It treats equal inputs jointly, uses linear interpolation between adjacent blocks and clips the fitted map outside its domain. The temperature bound is the same as the original log-temperature interval. The original fit initializes the optimizer. The scoring grid and probability clipping follow the original experiment. On 46 selected model-draw combinations, the independent scorer explicitly repeats calibration rows and reruns the archived scoring routines under the CPU versions of SciPy and scikit-learn. The maximum absolute differences for 10 scores and temperature appear in results/validation.json. Small solver and floating-point differences are expected.
 4. joint_summary.csv reports the size of the intersection of undirected reversals over all three training seeds in each draw. Its quantiles are empirical order statistics. The exact column counts complete matches of the observed three-seed intersection. joint_pairs.csv also tracks pairs for which all seeds reproduce the observed metric-specific choices. Only interpret same_direction_as_observed for pairs with observed_common equal to 1. joint_contrasts.csv reports within-draw changes in intersection size. Its changed_leaders column counts changed ECE leader sets over 3,000 seed-draw comparisons, not independent samples. joint_leaders.csv tracks each seed's own observed ECE and log loss leaders. None of these statistics estimates variation under a new training split.
 5. sensitivity.py is a separate diagnostic using the original predictions. It prints the tie-splitting row-order comparisons and within-class resampling results on Airlines. Compare with results/sensitivity.json. Within-class resampling fixes class counts but does not preserve routes or dates. These samples are distinct from the joint studies.
 6. The full reference tables include 546 original paired intervals. The two new analyses describe the conditional distribution of the count and changes under refitting. They do not add to this interval count.

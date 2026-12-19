@@ -62,7 +62,7 @@ HIGGS & Raw & 5, 6, 5 & 5 & 6 & 7/16 & 9/52 \\
 }
 
 \newcommand{\Directions}{%
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \centering
 \caption{Observed preferences and retention out of 1,000 test draws. The first classifier in each pair had lower log loss and the second lower ECE. Panel A gives the minimum absolute gap across seeds for each metric ($\times 1{,}000$) and the draws retaining both preferences within each seed. Panel B uses shared draws. Each event must hold at all three seeds. Opposite allows either direction of disagreement. Loss, ECE and Both require the corresponding original preferences.}
 \label{tab:directions}
@@ -152,22 +152,22 @@ HIGGS & Isotonic & 2,035 & 67.8\% & 0.000605 & 515/2,035 & 64.3\% \\
 \newcommand{\Binning}{%
 \begin{table}[!htbp]
 \centering
-\caption{How many of the same pairs reverse across training seeds? Each entry gives three reversal counts in seed order 42, 102, 202 followed by the size of their intersection in bold. Equal-mass bins either split equal probabilities or keep them together.}
+\caption{How many of the same pairs reverse across training seeds? Each entry gives three reversal counts in seed order 42, 102, 202 followed by the size of their intersection in bold. Equal-mass bins either split equal probabilities or keep them together. The last column counts pairs whose ECE order differs between the two equal-mass rules at each seed.}
 \label{tab:bins}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.10}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccc@{}}
 \toprule
-Task & Map & Width & Mass, split & Mass, intact \\
+Task & Map & Width & Split & Intact & Changed \\
 \midrule
-Airlines & Raw & 13, 13, 13\quad\textbf{12} & 13, 12, 14\quad\textbf{11} & 13, 12, 14\quad\textbf{11} \\
- & Temp. & 14, 13, 16\quad\textbf{12} & 16, 15, 15\quad\textbf{15} & 16, 15, 15\quad\textbf{15} \\
- & Isotonic & 12, 11, 9\quad\textbf{6} & 13, 11, 16\quad\textbf{9} & 11, 9, 11\quad\textbf{4} \\
+Airlines & Raw & 13, 13, 13\quad\textbf{12} & 13, 12, 14\quad\textbf{11} & 13, 12, 14\quad\textbf{11} & 0, 0, 0 \\
+ & Temp. & 14, 13, 16\quad\textbf{12} & 16, 15, 15\quad\textbf{15} & 16, 15, 15\quad\textbf{15} & 0, 0, 0 \\
+ & Isotonic & 12, 11, 9\quad\textbf{6} & 13, 11, 16\quad\textbf{9} & 11, 9, 11\quad\textbf{4} & 4, 6, 7 \\
 \midrule
-HIGGS & Raw & 5, 6, 5\quad\textbf{5} & 5, 5, 5\quad\textbf{5} & 5, 5, 5\quad\textbf{5} \\
- & Temp. & 2, 2, 3\quad\textbf{2} & 2, 3, 3\quad\textbf{2} & 2, 3, 3\quad\textbf{2} \\
- & Isotonic & 7, 10, 9\quad\textbf{0} & 11, 5, 10\quad\textbf{1} & 13, 7, 12\quad\textbf{2} \\
+HIGGS & Raw & 5, 6, 5\quad\textbf{5} & 5, 5, 5\quad\textbf{5} & 5, 5, 5\quad\textbf{5} & 0, 0, 0 \\
+ & Temp. & 2, 2, 3\quad\textbf{2} & 2, 3, 3\quad\textbf{2} & 2, 3, 3\quad\textbf{2} & 0, 0, 0 \\
+ & Isotonic & 7, 10, 9\quad\textbf{0} & 11, 5, 10\quad\textbf{1} & 13, 7, 12\quad\textbf{2} & 4, 4, 4 \\
 \bottomrule
 \end{tabular*}
 \end{table}%
@@ -274,6 +274,56 @@ GPR-Net left & 306/905 & 263 & 40 & 3 & 0.000265 & 68 & 5 \\
 PLRResNet left & 193/599 & 156 & 35 & 2 & 0.000258 & 39 & 3 \\
 TabularMLP entered & 223/599 & 186 & 26 & 11 & 0.000369 & 81 & 11 \\
 Either or both & 349/599 & 266 & 67 & 16 & 0.000354 & 117 & 14 \\
+\bottomrule
+\end{tabular*}
+\end{table}%
+}
+
+\newcommand{\AggregationRules}{%
+\begin{table}[!htbp]
+\centering
+\caption{Changes in the Pareto frontier for all six settings. Each rule starts with 1,000 shared test draws. Eligibility requires both original leaders to stay first at each seed (left) or by mean score (right). A change on the left can occur at any seed. On the right we compare frontiers after averaging scores. Each percentage uses its own eligible draws.}
+\label{tab:aggregation}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Individual fits} & \multicolumn{3}{c}{Mean scores} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Task & Map & Eligible & Changed & \% & Eligible & Changed & \% \\
+\midrule
+Airlines & Raw & 699 & 0 & 0.0 & 881 & 0 & 0.0 \\
+ & Temp. & 28 & 25 & 89.3 & 276 & 0 & 0.0 \\
+ & Isotonic & 95 & 86 & 90.5 & 319 & 0 & 0.0 \\
+\midrule
+HIGGS & Raw & 599 & 349 & 58.3 & 932 & 108 & 11.6 \\
+ & Temp. & 68 & 0 & 0.0 & 334 & 0 & 0.0 \\
+ & Isotonic & 33 & 24 & 72.7 & 389 & 0 & 0.0 \\
+\bottomrule
+\end{tabular*}
+\end{table}%
+}
+
+\newcommand{\GridSensitivity}{%
+\begin{table}[!htbp]
+\centering
+\caption{Uncalibrated HIGGS with different equal-width grids. We count draws that preserve both leaders at all three seeds. The middle four columns give counts and percentages for each grid. The last two use the same 243 draws meeting this condition on all five grids. Changes are relative to the original frontier for that grid and seed.}
+\label{tab:grids}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{Grid-specific draws} & \multicolumn{2}{c}{Common draws} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Bins & Eligible & Any seed & \% & All three & Any seed & All three \\
+\midrule
+5 & 834 & 407 & 48.8 & 9 & 157 & 3 \\
+10 & 761 & 491 & 64.5 & 18 & 188 & 4 \\
+15 & 599 & 349 & 58.3 & 16 & 157 & 6 \\
+20 & 460 & 369 & 80.2 & 12 & 196 & 7 \\
+30 & 369 & 263 & 71.3 & 19 & 180 & 14 \\
 \bottomrule
 \end{tabular*}
 \end{table}%
