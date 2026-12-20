@@ -1,0 +1,4 @@
+dataset,cases,unordered_pairs,frontier_cases,frontier_pairs,spearman_ece_gap_vs_both_kept
+pooled,37,16,4,3,0.890328930288
+airlines,30,16,1,1,0.872220454558
+higgs,7,6,3,3,0.714285714286

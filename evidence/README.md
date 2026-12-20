@@ -1,6 +1,6 @@
 # When Log Loss and Calibration Error Disagree on Tabular Classifiers
 
-[Release v1.2.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.2.0) · [Training setup](../tools/prepare_training.py) · [Observed scores](../evidence/BINARY_V1/scores.csv) · [Six settings](../results/robustness/six_conditions.csv) · [Binning checks](../results/robustness/bins.csv)
+[Release v1.3.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.3.0) · [Training setup](../tools/prepare_training.py) · [Observed scores](../evidence/BINARY_V1/scores.csv) · [Six settings](../results/robustness/six_conditions.csv) · [Binning checks](../results/robustness/bins.csv)
 
 We compare log loss with expected calibration error (ECE) on Airlines and HIGGS. The seven classifiers share 1,000 paired test draws across three training seeds. A separate five-fold tree ensemble serves as a control.
 
@@ -10,11 +10,11 @@ With 20 bins we found seven of 460 eligible draws in which the frontier of mean 
 
 ## Choose your starting point
 
-**CPU analysis.** Clone this repository at tag `v1.2.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 resampled score arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
+**CPU analysis.** Clone this repository at tag `v1.3.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.3.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 resampled score arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
 
-**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. These payloads match v1.0.0 and v1.1.0. Only the guide and its checksum changed. The raw feature matrices and trained weights are excluded.
+**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. This is the unchanged v1.2.0 asset, SHA-256 `24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1`. The v1.3.0 release lists both ZIP hashes in one checksum file. The raw feature matrices and trained weights are excluded.
 
-1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
+1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.3.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
 2. Use a separate analysis directory. Each ZIP also contains its own file called `SHA256SUMS.txt`. Keep all three manifests separate. From the analysis root, verify the analysis contents before regeneration. Run `python -B tools/package_rows.py --verify row_outputs.zip` after placing the intact row ZIP there.
 3. For the original from-row replay, extract **only** the `original_npz/` subtree of the row archive into that directory. Keep the intact ZIP for the edge and binning checks. See [the row-level guide](../ROW_OUTPUTS.md). Use copies because the analysis commands regenerate derived files.
 
@@ -42,7 +42,7 @@ python -B ../fresh-training/run.py --mode fit --out ../fresh-training/output --c
 **Colab or any host with /content.** If /content exists, the runner checks that /content/drive is a mount point, /content/drive/MyDrive exists and the output directory is below MyDrive. On Colab, mount Drive first. Starting from /content/analysis with the training copy at /content/fresh-training, choose new output and cache paths for this run.
 
 ```text
-python -B /content/fresh-training/run.py --mode fit --out /content/drive/MyDrive/tabular-v120-new-run --cache /content/tabular-v120-cache
+python -B /content/fresh-training/run.py --mode fit --out /content/drive/MyDrive/tabular-v130-new-run --cache /content/tabular-v130-cache
 ```
 
 Compare the downloaded Airlines file SHA-256 against [the input digest](../ROW_OUTPUTS.md) and the resulting partition identifiers against the archived records before comparing any new scores. Keep new predictions and checksums separate. The original fits used an A100 and CPU LightGBM. The staging and CPU analysis paths were checked in this revision. Full training was not repeated. Different hardware or library versions can change results.
@@ -71,6 +71,7 @@ python -B tools/selection.py
 python -B tools/frontier.py
 python -B tools/aggregate_scores.py
 python -B tools/selection_geometry.py
+python -B tools/decision_checks.py
 python -B tools/make_tables.py
 python -B figures/primary.py
 python -B figures/contrasts.py
@@ -80,6 +81,21 @@ python -B figures/selection.py
 The independent check recomputes paired counts from 126 score arrays and writes its audit to qa/independent_joint.json. It also compares the accelerated scores with 46 reference calculations. A check of equal counts with different memberships uses the number in the same column of joint_contrasts.csv minus the number of unchanged sets (1,000 minus changed_sets). Identical sets necessarily have the same size.
 
 The audit_session report refers to the archived training summary. The later bootstrap files are separate. The original 1,000 paired draws per training seed are in evidence/BINARY_V1/TASK/SEED/rank_draws.npz. Test multiplicities in that analysis were shared across models and maps within a training seed. Its seed-specific draws must not be aligned across training seeds. The set-level overlap, within-seed directional retention, counting arguments and constant controls are rebuilt by audit_review.py. The constants in the two post-hoc comparisons are the analytic full-calibration optima for these two tasks.
+
+## Choosing among frontier members
+
+[decision_checks.py](../tools/decision_checks.py) regenerates nine CSVs in results/decisions from the score arrays and archived 20-bin means. To rebuild those means from individual predictions, follow the binning instructions below and rerun the decision script.
+
+* [15-bin entries](../results/decisions/raw15_summary.csv) and [per-entry results](../results/decisions/raw15_entry_diagnostics.csv) distinguish 223 draws from 271 individual entries of TabularMLP. A positive linear weight could make it optimal in seven entries in five draws. With mean scores, one of 48 entries met this criterion. [Leader screens](../results/decisions/higgs_seed_screens.csv) show how the denominators change when conditioning on just one fit.
+* [20-bin bounds](../results/decisions/mean_only20_linear_bounds.csv) use the original scores (row 0) and the seven mean-only entries. No positive weight on ECE alongside unit weight on log loss selected TabularMLP in these seven draws. A post hoc mean ECE cap of 0.004 selected TabularMLP in draws 588, 716 and 986. We chose the cap to illustrate a decision after inspecting the scores.
+* [21 candidates](../results/decisions/pipelines_review.csv) and [398 eligible mean-score draws](../results/decisions/pipelines_draws.csv) allow raw, temperature-scaled and isotonic versions to compete. On Airlines, 114 of 119 eligible draws changed the frontier, including 109 changes to calibration options alone. All eight changes in 279 eligible HIGGS draws involved calibration options alone. Eligibility depends on the expanded candidate set.
+* [Figure 3a observations](../results/decisions/figure3a_cases.csv), [pair identities](../results/decisions/pair_units.csv) and [descriptive correlations](../results/decisions/pair_correlations.csv) distinguish 37 cases from 16 unordered pairs. The 30 Airlines and seven HIGGS cases share models and test rows. [Direction counts](../results/selection/direction.csv) include the illustrative cases in Table 5.
+
+## Figures
+
+Figure 3a uses common scales across tasks and labels overlapping full-retention cases. Figure 6a gives signed errors for bins 10 through 15. A dash marks an empty bin.
+
+The three circles per entry in Figure 2 give the individual seed outcomes in the order 42, 102 and 202. The extra counts in Figure 5 enumerate points with lower ECE and higher log loss. Both are derived from the original observations. The plotting code uses the STIXGeneral face bundled with Matplotlib and a common style in figures/plot_style.py. The visual checks drew on the scientific-visualization workflow in [Kassis et al. (2026), Scientific Agent Skills](https://arxiv.org/abs/2609.00065).
 
 ## Reproduce the aggregation and binning checks
 
@@ -99,6 +115,7 @@ python -B tools/bin_sensitivity.py row_outputs.zip
 python -B tools/cross_grid.py row_outputs.zip
 python -B tools/aggregate_scores.py
 python -B tools/selection_geometry.py
+python -B tools/decision_checks.py
 python -B tools/make_tables.py
 ```
 

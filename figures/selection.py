@@ -10,8 +10,7 @@ from matplotlib.lines import Line2D
 
 HERE = Path(__file__).resolve().parent
 W, H = 409, 478  # points before placement in the article
-INK, SLATE, GRID = "#183449", "#455D70", "#D5E1E9"
-TEAL, PALE, BLUE, RUST = "#00756F", "#BED8EB", "#4166AD", "#B54C1E"
+from plot_style import (INK, GRAY as SLATE, GUIDE as GRID, BLUE, STYLE, scatter_style)
 
 
 def read_table(name):
@@ -61,15 +60,9 @@ def read_inputs():
     return pairs, front, counts, changes
 
 
+@mpl.rc_context(STYLE)
 def make():
     pairs, front, counts, changes = read_inputs()
-    mpl.rcParams.update({
-        "font.family": "DejaVu Sans", "font.size": 9, "pdf.fonttype": 42,
-        "axes.spines.right": False, "axes.spines.top": False, "axes.linewidth": .6,
-        "axes.edgecolor": "#9AADB8", "axes.labelcolor": INK, "text.color": INK,
-        "xtick.color": INK, "ytick.color": INK, "xtick.major.width": .55, "ytick.major.width": .55,
-        "figure.facecolor": "white", "savefig.transparent": False,
-    })
     fig = plt.figure(figsize=(W/72, H/72))
 
     def text(x, y, label, size=9, color=INK, align="left", bold=False):
@@ -80,103 +73,124 @@ def make():
         fig.add_artist(Rectangle((x/W, 1-(y+h)/H), w/W, h/H,
                                  transform=fig.transFigure, fc=color, ec="none"))
 
-    def key(x, y, color, label):
-        rect(x, y-3.6, 9, 7.2, color)
-        text(x+14, y, label, 8.9)
-
     def line(x, y, color=SLATE, width=.65):
         fig.add_artist(Line2D([v/W for v in x], [1-v/H for v in y],
                               color=color, lw=width, transform=fig.transFigure))
 
-    # (a) The horizontal coordinate is the smallest observed ECE gap over seeds.
-    text(5, 10, "(a)  Score gaps and stability", 10.2, bold=True)
-    ax = fig.add_axes([55/W, 1-143/H, 342/W, 113/H])
-    ax.set_xscale("log")
-    ax.set_xlim(.0049, 5.7)
-    ax.set_ylim(172, 1064)
-    ax.xaxis.set_major_locator(FixedLocator([.01, .03, .1, .3, 1., 3.]))
-    ax.set_xticklabels(["0.01", "0.03", "0.1", "0.3", "1", "3"])
-    ax.xaxis.set_minor_locator(NullLocator())
-    ax.set_yticks([200, 400, 600, 800, 1000], labels=["200", "400", "600", "800", "1,000"])
-    ax.tick_params(labelsize=8.8, length=3, pad=3)
-    ax.set_axisbelow(True)
-    ax.grid(axis="y", color=GRID, lw=.6)
-    ax.axvline(1, color=SLATE, lw=.75, ls=(0, (3, 3)))
-    ax.set_xlabel("Smallest ECE gap across seeds × 1,000  (log scale)", labelpad=4)
-    ax.set_ylabel("Draws retaining both choices", labelpad=4, fontsize=8.8)
-    for mode, tag, color, symbol in [("raw", "Raw", BLUE, "o"), ("temperature", "Temp.", TEAL, "s"),
-                                     ("isotonic", "Isotonic", RUST, "^")]:
-        pts = [z for z in pairs if z["variant"] == mode]
-        ax.scatter([float(r["obs_ece_min"])*1000 for r in pts], [int(r["both_kept"]) for r in pts],
-                   marker=symbol, s=33 if symbol != "^" else 41, fc=color, ec="white", lw=.45,
-                   label=tag, alpha=.91, zorder=3)
-    fig.legend(*ax.get_legend_handles_labels(), loc="center right", bbox_to_anchor=(.996, 1-10/H),
-               ncols=3, columnspacing=.92, frameon=False, handletextpad=.38, handlelength=.95, fontsize=8.9)
-    for a, b, dx, dy in [("TabularMLP", "GPR-Net", 14, 12), ("XGBoost", "CatBoost", -105, -2)]:
-        r, = [z for z in pairs if z["dataset"] == "higgs" and z["variant"] == "temperature"
-              and z["loss_pref"] == a and z["ece_pref"] == b]
-        x, y = float(r["obs_ece_min"])*1000, int(r["both_kept"])
-        ax.annotate(a+" / "+b, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=8.85,
-                    arrowprops=dict(arrowstyle="-", shrinkA=2, shrinkB=4, color=SLATE, lw=.66),
-                    ha="left", va="center", color=INK)
+    # (a) Every point retains its unrounded coordinates, including the cases
+    # at the ceiling. Separate tasks so the seven HIGGS cases remain visible.
+    text(4, 9, "(a)  ECE gap and retention", 11.6)
+    modes = ("raw", "temperature", "isotonic")
+    symbols = ("Raw", "Temperature", "Isotonic")
+    assert len({tuple(sorted((z["loss_pref"], z["ece_pref"]))) for z in pairs}) == 16
+    assert len({tuple(sorted((z["loss_pref"], z["ece_pref"]))) for z in front}) == 3
+    for i, (dataset, label, left) in enumerate([("airlines", "Airlines", 47), ("higgs", "HIGGS", 234)]):
+        rows = [z for z in pairs if z["dataset"] == dataset]
+        assert len(rows) == (30, 7)[i]
+        text(left, 29, f"{label} ({len(rows)} cases)", 10.65)
+        ax = fig.add_axes([left/W, 1-146/H, 165/W, 105/H])
+        ax.set_xscale("log")
+        ax.set_xlim(.0049, 5.7)
+        ax.set_ylim(163, 1075)
+        ax.xaxis.set_major_locator(FixedLocator([.01, .03, .1, .3, 1., 3.]))
+        ax.set_xticklabels(["0.01", "0.03", "0.1", "0.3", "1", "3"])
+        ax.xaxis.set_minor_locator(NullLocator())
+        ax.set_yticks([200, 400, 600, 800, 1000], labels=["200", "400", "600", "800", "1,000"])
+        ax.tick_params(labelsize=9.8, length=3, pad=3)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color=GRID, lw=.46)
+        ax.axvline(1, color=SLATE, lw=.64, ls=(0, (3, 3)), zorder=1.8)
+        if i:
+            ax.tick_params(axis="y", labelleft=False)
+        else:
+            ax.set_ylabel("Draws retaining both choices", labelpad=4, fontsize=10.1)
+        for j, mode in enumerate(modes):
+            pts = [r for r in rows if r["variant"] == mode]
+            if not pts:
+                continue
+            style = scatter_style(j, 16)
+            # A raw dot and a temperature square nearly coincide on HIGGS.
+            # Draw the square as an outline so neither mark hides the other.
+            if j == 1:
+                style.update(facecolors="none", edgecolors=BLUE, linewidths=.9, s=36 if i else 22)
+            ax.scatter([float(r["obs_ece_min"])*1000 for r in pts],
+                       [int(r["both_kept"]) for r in pts],
+                       **style, label=symbols[j], zorder=4 if j == 0 else 3)
+        if not i:
+            handles, names = ax.get_legend_handles_labels()
+            fig.legend(handles, names, loc="center right", bbox_to_anchor=(.997, 1-9/H),
+                       ncols=3, columnspacing=1.4, frameon=False, handletextpad=.48,
+                       handlelength=.9, fontsize=10.4)
+            ceiling = [r for r in rows if int(r["both_kept"]) == 1000]
+            assert [sum(r["variant"] == v for r in ceiling) for v in modes] == [3, 7, 0]
+            gaps = [float(r["obs_ece_min"])*1000 for r in ceiling]
+            lo, hi = min(gaps), max(gaps)
+            ax.plot([lo, lo, hi, hi], [1045, 1065, 1065, 1045], color=SLATE, lw=.65)
+            mid = (lo*hi)**.5
+            ax.plot([mid, mid], [1065, 1125], color=SLATE, lw=.65, clip_on=False)
+            ax.text(mid, 1179, f"{len(ceiling)} at 1,000", fontsize=9.65, ha="center", va="center")
+        else:
+            for a, b, dx, dy in [("TabularMLP", "GPR-Net", 13, 12), ("XGBoost", "CatBoost", -102, -6)]:
+                r, = [z for z in rows if z["variant"] == "temperature"
+                      and z["loss_pref"] == a and z["ece_pref"] == b]
+                x, y = float(r["obs_ece_min"])*1000, int(r["both_kept"])
+                ax.annotate(a+" / "+b, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=9.8,
+                            arrowprops=dict(arrowstyle="-", shrinkA=2, shrinkB=5, color=SLATE, lw=.66),
+                            ha="left", va="center", color=INK)
+    text(223, 173, "Minimum ECE gap across seeds  ×  1,000  (log scale)", 10.6, align="center")
 
     # (b) Draw counts are nested, not independent bar estimates.
-    text(5, 193, "(b)  Pairs on the observed Pareto frontier at all three seeds", 10.2, bold=True)
-    key(5, 213, TEAL, "Both on the frontier")
-    key(135, 213, PALE, "At least one dominated")
-    text(404, 213, "On front / retained", 8.75, align="right", bold=True)
-    left, width = 150, 157
-    ax = fig.add_axes([left/W, 1-329/H, width/W, 104/H])
+    text(4, 199, "(b)  Both models on the observed frontier at all three seeds", 11.6)
+    left, width = 143, 173
+    text(4, 220, "Pair and setting", 9.9, color=SLATE)
+    text(left, 220, "Retained preferences", 9.9, color=SLATE)
+    text(405, 220, "On frontier / retained", 9.9, align="right", color=SLATE)
+    line([3,405], [228,228], width=.6)
+    ax = fig.add_axes([left/W, 1-330/H, width/W, 100/H])
     ax.set_xlim(0, 1000)
     ax.set_ylim(-.5, 3.5)
     ax.set_xticks([0, 250, 500, 750, 1000], labels=["0", "250", "500", "750", "1,000"])
     ax.set_axisbelow(True)
-    ax.grid(axis="x", lw=.6, color=GRID)
-    ax.tick_params(labelsize=8.8, length=2.8, pad=3)
+    ax.grid(axis="x", lw=.45, color=GRID)
+    ax.tick_params(labelsize=9.8, length=3, pad=3)
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     for i, r in enumerate(front):
         u, v = int(r["kept_on_front"]), int(r["both_kept"])
         assert u <= v <= 1000
-        ax.barh(3-i, v, height=.50, color=PALE)
-        ax.barh(3-i, u, height=.50, color=TEAL)
-        y = 238 + 26*i
+        ax.barh(3-i, v, height=.35, color="#D5D9DC")
+        ax.barh(3-i, u, height=.35, color=BLUE)
+        y = 242.5 + 25*i
         label = r["loss_pref"]+" / "+r["ece_pref"]
         setting = {"raw": "raw", "temperature": "temperature scaling", "isotonic": "isotonic"}[r["variant"]]
         prefix = {"higgs": "HIGGS", "airlines": "Airlines"}[r["dataset"]]
-        text(5, y-4.6, label, 9)
-        text(5, y+5.4, prefix+", "+setting, 8.75, color=SLATE)
-        text(358, y, f"{u} / {v}", 9.3, align="center", bold=True)
-    text(left+width/2, 353, "Draws retaining both choices", align="center")
+        text(4, y-4.9, label, 10.2)
+        text(4, y+5.4, prefix+", "+setting, 9.35, color=SLATE)
+        text(388, y, f"{u} / {v}", 10.55, align="right")
 
-    # (c) Classify a shared draw by whether an entry or exit occurred at any seed.
+    # (c) Keep the partition of the 599 draws separate from the five change rates.
     total = sum(counts)
-    text(5, 376, f"(c)  Uncalibrated HIGGS with both leaders unchanged ({total} draws)", 10.2, bold=True)
-    text(5, 394, "Entries and exits across seeds", 9.1, bold=True)
-    x = 5
-    colors = [PALE, RUST, TEAL, INK]
-    for i, (n, color) in enumerate(zip(counts, colors)):
-        w = 186*n/total
-        rect(x, 402, w, 17, color)
-        if i:
-            line([x, x], [402, 419], color="white", width=1)
-        text(x+w/2, 410.5, str(n), 9.5, color="white" if i else INK, align="center", bold=True)
-        x += w
-    key(5, 430, colors[0], "No change in membership")
-    key(5, 443, colors[1], "Exit only (PLRResNet)")
-    key(5, 456, colors[2], "Entry only (TabularMLP)")
-    key(5, 469, colors[3], "Both exit and entry")
+    text(4, 364, f"(c)  Uncalibrated HIGGS, both leaders retained at all three seeds ({total} draws)", 11.6)
+    text(4, 384, "Entry or exit at any seed", 9.9, color=SLATE)
+    text(191, 384, "Draws", 9.9, align="right", color=SLATE)
+    line([3,192], [392,392], width=.6)
+    for i, (n, label) in enumerate(zip(counts, ["No change", "PLRResNet exit only", "TabularMLP entry only", "Entry and exit"])):
+        y = 403 + 18.3*i
+        text(4,y,label,10.15)
+        rect(105,y-3.4,59*n/max(counts),6.8,SLATE)
+        text(190,y,str(n),10.4,align="right")
+    line([3,192], [472,472], width=.6)
 
-    # Explicit denominators emphasize the matched subset for the two rules.
-    text(211, 394, "Frontier", 9.1, bold=True)
-    text(346, 394, "Changes", 9.1, align="right", bold=True)
-    text(401, 394, "Rate", 9.1, align="right", bold=True)
-    line([209, 404], [401, 401], color=SLATE)
-    line([209, 404], [446, 446], color=GRID)
-    for i, ((label, n), y) in enumerate(zip(changes, (409, 423, 437, 455, 469))):
-        text(211, y, label, 9, bold=i >= 3)
-        text(346, y, f"{n} / {total}", 9, align="right", bold=i >= 3)
-        text(401, y, f"{n/total:.1%}", 9, align="right", bold=i >= 3)
+    text(213, 384, "Frontier", 9.9, color=SLATE)
+    text(345, 384, "Changes", 9.9, align="right", color=SLATE)
+    text(404, 384, "Rate", 9.9, align="right", color=SLATE)
+    line([212,405], [392,392], width=.6)
+    line([212,405], [437,437], color=GRID)
+    for i, ((label, n), y) in enumerate(zip(changes, (400.5,414.5,428.5,446,461))):
+        text(213, y, label, 10.2)
+        text(345, y, f"{n} / {total}", 10.2, align="right")
+        text(404, y, f"{n/total:.1%}", 10.2, align="right")
+    line([212,405], [472,472], width=.6)
     fig.savefig(HERE/"fig3_selection.pdf", metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
 

@@ -15,11 +15,20 @@ short=dict(zip(['XGBoost','LightGBM','CatBoost','TabularMLP','TabularResNet','PL
 def emit(*lines):out.extend(lines)
 def row(*a):emit(' & '.join(map(str,a))+r' \\')
 def begin(cmd,cap,lab,cols,size='small',pos='!htbp'):
+    # Keep each caption short. Definitions and uncertainty conventions belong
+    # immediately below the measurements, inside the same float.
+    global note
+    title, _, note = cap.partition('|')
+    pad = {'leads': '1.8pt', 'bins': '1.15pt'}.get(lab, '2.5pt')
     emit('\\newcommand{\\'+cmd+'}{%',r'\begin{table}['+pos+']',r'\centering',
-        r'\caption{'+cap+'}',r'\label{tab:'+lab+'}',chr(92)+size,
-        (r'\setlength{\tabcolsep}{1.8pt}' if lab=='leads' else r'\setlength{\tabcolsep}{2.5pt}'),r'\renewcommand{\arraystretch}{1.10}',
+        r'\caption{'+title+'}',r'\label{tab:'+lab+'}',r'\vspace{5pt}',chr(92)+size,
+        r'\setlength{\tabcolsep}{'+pad+'}',r'\renewcommand{\arraystretch}{1.12}',
         r'\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}'+cols+'@{}}',r'\toprule')
-def end():emit(r'\bottomrule',r'\end{tabular*}',r'\end{table}%','}', '')
+def end():
+    emit(r'\bottomrule',r'\end{tabular*}')
+    if note:
+        emit(r'\par\vspace{4pt}\raggedright\footnotesize '+note+r'\par')
+    emit(r'\end{table}%','}', '')
 def group(n,t):
     emit(r'\midrule',r'\multicolumn{'+str(n)+r'}{@{}l}{\textit{'+t+r'}} \\')
 summary={(r['dataset'],r['model'],r['mode']):r for r in rows('three_seed_summary')}
@@ -27,12 +36,12 @@ assert len(summary)==48
 pan={(r['data'],r['seed'],r['mode']):r for r in rows('panels')}
 sets={(x['data'],x['seed'],x['mode']): x for x in rows('set_recurrence')}
 assert len(pan)==len(sets)==18
-begin('RawScores',r'Uncalibrated test scores averaged over three training seeds. Parentheses give sample standard deviations across seeds for log loss and ECE. The five-fold tree prior is a separate control. Bold entries mark the best means among the seven ranked classifiers within each task.','raw','lrrrr','footnotesize')
-row('Classifier',r'AUC $\uparrow$',r'Log loss $\downarrow$',r'Brier $\downarrow$',r'ECE $\downarrow$')
+begin('RawScores',r'Uncalibrated test scores averaged over three training seeds.|Parentheses give sample standard deviations across seeds. Bold marks the best mean per task and metric, excluding the five-fold tree prior (control).','raw','lrrrr','footnotesize')
+row('Classifier',r'AUC $\uparrow$',r'\multicolumn{1}{c}{Log loss $\downarrow$}',r'Brier $\downarrow$',r'\multicolumn{1}{c@{}}{ECE $\downarrow$}')
 for d in ds:
     group(5,labels[d])
     for m in short:
-        if m=='OOF-XGBoost-Ens':emit(r'\addlinespace[2pt]')
+        if m=='OOF-XGBoost-Ens':emit(r'\addlinespace[4pt]')
         scores=summary[d,m,'raw']
         vals=[]
         for key in ['auc','logloss','brier','ece15']:
@@ -44,15 +53,17 @@ for d in ds:
             vals.append(t)
         row(m if short[m]!='Prior' else 'Tree prior',*vals)
 end()
-begin('Reversals',r'Reversals between log loss and ECE. Counts $D$ follow seeds 42, 102 and 202. Common and Any count distinct pairs reversing at all seeds or at least once. Each row pools 63 comparisons for the last two columns. Interval counts reversals with an ECE interval excluding zero in the observed direction divided by all reversals. The final column counts reversals divided by eligible comparisons after requiring an absolute ECE gap above $0.001$.','reversals','llcrrcc','footnotesize')
-row('Task','Map','$D$','Common','Any','Interval','Rev./eligible')
+begin('Reversals',r'Pairwise reversals between log loss and ECE by training seed.|\emph{Common} and \emph{Any} count pairs reversing at all seeds or at least one. The last two columns pool 63 comparisons per row. \emph{Interval} gives the fraction of reversals whose paired ECE interval excludes zero in the observed direction. The last column gives the reversal rate among pairs with an absolute ECE gap above $0.001$.','reversals','llrrrrrcc','footnotesize')
+row('','',r'\multicolumn{3}{c}{By seed ($D$)}',r'\multicolumn{2}{c}{Distinct pairs}',r'\multicolumn{2}{c}{Pooled comparisons}')
+emit(r'\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}')
+row('Task','Map',*seeds,'Common','Any','Interval','Rev./eligible')
 for d in ds:
     emit(r'\midrule')
     for mode in modes:
         a=[pan[d,s,mode] for s in seeds]
         b,=[r for r in rows('overlap') if (r['data'],r['mode'])==(d,mode)]
         sm=lambda col:sum(int(r[col]) for r in a)
-        row(labels[d] if mode=='raw' else '',labels[mode],', '.join(r['reversed'] for r in a),b['all_three'],b['at_least_once'],
+        row(labels[d] if mode=='raw' else '',labels[mode],*(r['reversed'] for r in a),b['all_three'],b['at_least_once'],
            str(sm('interval_supported_reversals'))+'/'+str(sm('reversed')),str(sm('above001'))+'/'+str(sm('comparable001')))
 end()
 def extra(name):
@@ -64,7 +75,7 @@ selected=[('airlines','raw','XGBoost','TabularMLP'),('airlines','raw','LightGBM'
           ('airlines','isotonic','LightGBM','PLRResNet'),('higgs','raw','TabularResNet','GPR-Net'),
           ('higgs','temperature','XGBoost','CatBoost'),('higgs','temperature','TabularMLP','GPR-Net')]
 def fmt(x):return f'{int(x):,}'
-begin('Directions',r'Observed preferences and retention out of 1,000 test draws. The first classifier in each pair had lower log loss and the second lower ECE. Panel A gives the minimum absolute gap across seeds for each metric ($\times 1{,}000$) and the draws retaining both preferences within each seed. Panel B uses shared draws. Each event must hold at all three seeds. Opposite allows either direction of disagreement. Loss, ECE and Both require the corresponding original preferences.','directions','lllrrrrr','footnotesize','!htb')
+begin('Directions',r'Six of the 37 cases, selected post hoc to illustrate retention and switches.|The first model has lower loss and the second lower ECE. A gives minimum gaps across seeds ($\times 1{,}000$) and counts for 1,000 draws per seed. B uses a separate set of 1,000 draws shared across seeds. Opposite allows either direction of disagreement at every seed. Loss, ECE and Both require the original preferences at every seed. Full results are in \nolinkurl{results/selection/direction.csv}. XGB, LGB and Cat denote XGBoost, LightGBM and CatBoost. MLP, Res, PLR and GPR denote TabularMLP, TabularResNet, PLRResNet and GPR-Net.','directions','lllrrrrr','footnotesize','!htb')
 emit(r'\multicolumn{8}{@{}l}{\textit{A. Original gaps and separate within-seed draws}} \\[2pt]')
 row('','','',r'\multicolumn{2}{c}{Min. gap}',r'\multicolumn{3}{c}{Within seed}')
 emit(r'\cmidrule(lr){4-5}\cmidrule(lr){6-8}')
@@ -73,21 +84,25 @@ emit(r'\midrule')
 for key in selected:
     d,m,l,e=key
     a=paired[key]; b=within[key]
-    row(labels[d],labels[m],short[l]+' / '+short[e],f"{float(a['obs_loss_min'])*1000:.3f}",f"{float(a['obs_ece_min'])*1000:.4f}",*[fmt(b['kept'+s]) for s in seeds])
+    if key==selected[3]:emit(r'\addlinespace[3pt]')
+    row(labels[d] if key in (selected[0],selected[3]) else '',labels[m],short[l]+' / '+short[e],f"{float(a['obs_loss_min'])*1000:.3f}",f"{float(a['obs_ece_min'])*1000:.4f}",*[fmt(b['kept'+s]) for s in seeds])
 emit(r'\midrule',r'\multicolumn{8}{@{}l}{\textit{B. Shared test draws across all three seeds}} \\[2pt]')
 row('Task','Map','Loss / ECE','Refit','Opposite','Loss','ECE','Both')
 emit(r'\midrule')
 for more in [False,True]:
-    if more:emit(r'\addlinespace[3pt]')
+    if more:emit(r'\addlinespace[5pt]')
+    last_task=None
     for d,m,l,e in selected:
         if more and m=='raw':continue
         z=paired[d,m+('_refit' if more else ''),l,e]
-        row(labels[d],labels[m],short[l]+' / '+short[e],'Yes' if more else ('---' if m=='raw' else 'No'),*[fmt(z[k]) for k in ('unordered','loss_kept','ece_kept','both_kept')])
-emit(r'\bottomrule',r'\end{tabular*}',r'\par\smallskip\raggedright XGB, LGB and Cat denote XGBoost, LightGBM and CatBoost. MLP, Res, PLR and GPR denote TabularMLP, TabularResNet, PLRResNet and GPR-Net. Raw outputs have no fitted calibration map.',r'\end{table}%','}','')
-begin('JointResults',r'Number of pairs that reversed at every training seed. The observed intersection size $C$ uses the original data. Each resampling column gives the median [2.5th, 97.5th percentiles] of $C$ and the number of empty intersections out of 1,000 draws. Test weights are shared across all seeds. The refit analysis also resamples calibration rows independently. Raw predictions have no calibration map.','joint','llrcrcr','footnotesize')
+        if not more and last_task and d!=last_task:emit(r'\addlinespace[3pt]')
+        row(labels[d] if d!=last_task else '',labels[m],short[l]+' / '+short[e],'Yes' if more else ('---' if m=='raw' else 'No'),*[fmt(z[k]) for k in ('unordered','loss_kept','ece_kept','both_kept')])
+        last_task=d
+end()
+begin('JointResults',r'Pairs reversing at every seed before and after resampling.|$C$ is the observed intersection size. Each block gives the median and the 2.5th and 97.5th percentiles of $C$ and the number of empty intersections in 1,000 draws. All seeds share test weights. Refitting also resamples calibration rows independently. Raw predictions have no calibration map.','joint','llrcrcr','footnotesize')
 row('','','',r'\multicolumn{2}{c}{Fixed maps}',r'\multicolumn{2}{c}{Refitted maps}')
 emit(r'\cmidrule(lr){4-5}\cmidrule(lr){6-7}')
-row('Task','Map','$C$',r'Median [2.5\%, 97.5\%]','Empty',r'Median [2.5\%, 97.5\%]','Empty')
+row('Task','Map','$C$','Median [interval]','Empty','Median [interval]','Empty')
 joint={(z['dataset'],z['variant']):z for z in extra('joint_summary')}
 for d in ds:
     emit(r'\midrule')
@@ -97,7 +112,7 @@ for d in ds:
         other=record(joint[d,m+'_refit']) if m!='raw' else ['---','---']
         row(labels[d] if m=='raw' else '',labels[m],f['observed'],*record(f),*other)
 end()
-begin('Switches',r'Changes of ECE leader after refitting on a resampled calibration set. Each row compares the same 3,000 seed--draw combinations within a task. The median gap $g$ and the fraction above $0.001$ use only the switches. Both leaders are scored under refitted maps. The last column repeats the switch rate without GPR-Net.','switches','llrrrcr','footnotesize')
+begin('Switches',r'Changes of ECE leader after refitting on resampled calibration rows.|Each row uses the same 3,000 seed--draw combinations within a task. The median gap $g$ and fraction above $0.001$ use switches only. Both leaders are scored with refitted maps. The last column excludes GPR-Net from the switch rate calculation.','switches','llrrrcr','footnotesize')
 row('Task','Map','Switches','Rate',r'Median $g$',r'$g>0.001$','No GPR')
 emit(r'\midrule')
 counts=extra('selection/leader_switches')
@@ -105,11 +120,14 @@ loo={(a['dataset'],a['method']):a for a in extra('selection/leave_one_out') if a
 for r in counts:
     d=r['dataset'];m=r['method'];k=int(r['switch']);n=int(r['n'])
     x=loo[d,m]
-    row(labels[d],labels[m],fmt(k),f'{100*k/n:.1f}'+r'\%',f"{float(r['switched_after_median']):.6f}",
+    if d=='higgs' and m=='temperature':emit(r'\midrule')
+    row(labels[d] if m=='temperature' else '',labels[m],fmt(k),f'{100*k/n:.1f}'+r'\%',f"{float(r['switched_after_median']):.6f}",
         fmt(r['over_1milli_after'])+'/'+fmt(k),f"{100*int(x['switched'])/int(x['n']):.1f}"+r'\%')
 end()
-begin('Binning',r'How many of the same pairs reverse across training seeds? Each entry gives three reversal counts in seed order 42, 102, 202 followed by the size of their intersection in bold. Equal-mass bins either split equal probabilities or keep them together. The last column counts pairs whose ECE order differs between the two equal-mass rules at each seed.','bins','llcccc','footnotesize')
-row('Task','Map','Width','Split','Intact','Changed')
+begin('Binning',r'Pairwise reversals across seeds under three binning rules.|The first three blocks give reversal counts at seeds 42, 102 and 202. Bold counts give the intersection across seeds. The last three columns count pairs whose ECE ordering changes when equal-mass bins split tied probabilities instead of keeping them together.','bins','ll'+r'rrrr@{\hspace{9pt}}'*3+'rrr','footnotesize')
+row('','',r'\multicolumn{4}{c}{Equal width}',r'\multicolumn{4}{c}{Split ties}',r'\multicolumn{4}{c}{Intact ties}',r'\multicolumn{3}{c}{Changed}')
+emit(r'\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-14}\cmidrule(lr){15-17}')
+row('Task','Map',*((seeds+['All'])*3),*seeds)
 bin_data={(v['task'],v['mode'],v['estimator']):v for v in extra('binning_overlap')}
 for d in ds:
     emit(r'\midrule')
@@ -117,12 +135,15 @@ for d in ds:
         cells=[]
         for rule in ['ece15','ece15_equal_mass','ece15_equal_mass_keep_ties']:
             q=bin_data[d,mode,rule]
-            cells.append(', '.join(q['D'+s] for s in seeds)+r'\quad\textbf{'+q['common']+'}')
-        row(labels[d] if mode=='raw' else '',labels[mode],*cells,', '.join(pan[d,s,mode]['ties_effect'] for s in seeds))
+            cells.extend(q['D'+s] for s in seeds)
+            cells.append(r'\textbf{'+q['common']+'}')
+        row(labels[d] if mode=='raw' else '',labels[mode],*cells,*(pan[d,s,mode]['ties_effect'] for s in seeds))
 end()
 J={(v['task'],v['seed'],v['mode']):float(v['median_J']) for v in extra('set_overlap')}
-begin('PairedLeads',r'Observed ECE gap (runner-up minus first) and pointwise paired 95\% percentile interval, both multiplied by $1{,}000$. $D$ gives the observed count and its bootstrap percentiles (2.5 and 97.5). Same $D$ and Same $R$ count matches of the number and set of reversals in 1,000 draws. $J$ is the median Jaccard similarity to the original set.','leads','lrllrrrrrr','footnotesize')
-row('Map','Seed','First','Second','Gap','Interval',r'$D$ [range]','Same $D$','Same $R$','$J$')
+begin('PairedLeads',r'ECE leaders, paired gaps and agreement of reversal sets across 1,000 draws.|The gap (runner-up minus first) and pointwise paired 95\% percentile interval are multiplied by $1{,}000$. $D$ gives the observed reversal count with bootstrap percentiles 2.5 and 97.5. Same $D$ and Same $R$ count exact matches of the reversal count and set. $J$ is the median Jaccard similarity to the original set.','leads','lrllrrrrrr','footnotesize')
+row('','',r'\multicolumn{2}{c}{ECE rank}',r'\multicolumn{2}{c}{Paired difference}',r'\multicolumn{4}{c}{Reversals}')
+emit(r'\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}')
+row('Map','Seed','First','Second','Gap',r'\multicolumn{1}{c}{Interval}',r'$D$ [range]','Same $D$','Same $R$','$J$')
 for d in ds:
     group(10,labels[d])
     for mode in modes:
@@ -135,19 +156,19 @@ for d in ds:
             row(labels[mode] if s=='42' else '',s,short[p['ece_leader']],short[p['runner']],v('leader_gap'),
                 '$['+v('lo')+', '+v('hi')+']$',p['reversed']+r'\,['+p['q025']+', '+p['q975']+']',z['same_D'],z['same_R'],f'{J[d,s,mode]:.2f}')
 end()
-begin('Calibrated',r'Mean test scores after fitting a calibration map on the separate calibration set. Each entry averages three fits. ECE uses 15 equal-width bins. The tree prior is excluded from the seven-model rankings.','calibrated','lrrrrrr','footnotesize')
+begin('Calibrated',r'Mean test scores after calibration on the separate calibration set.|Each mean uses three fits. ECE uses 15 equal-width bins. The seven-model rankings exclude the tree prior.','calibrated','lrrrrrr','footnotesize')
 row('',r'\multicolumn{3}{c}{Temperature scaling}',r'\multicolumn{3}{c}{Isotonic regression}')
 emit(r'\cmidrule(lr){2-4}\cmidrule(lr){5-7}')
 row('Classifier',*(['Log loss','Brier','ECE']*2))
 for d in ds:
     group(7,labels[d])
     for m in short:
-        if short[m]=='Prior':emit(r'\addlinespace[2pt]')
+        if short[m]=='Prior':emit(r'\addlinespace[4pt]')
         row(m if short[m]!='Prior' else 'Tree prior',*(f"{float(summary[d,m,mode][k+'_mean']):.6f}" for mode in modes[1:] for k in ('logloss','brier','ece15')))
 end()
 # Exploratory raw-HIGGS decomposition. Counts are shared draws, not individual seeds.
-begin('FrontierChanges',r'Frontier changes on uncalibrated HIGGS. The first row conditions on the two leaders retaining their head-to-head preferences. The other rows condition on both retaining first place among all seven models. Counts under 1, 2 and 3 give the number of draws with exactly that many affected seeds. The last three columns summarize the largest ECE margin within each affected draw. Threshold columns give counts.','margins','lrrrrrrr','footnotesize')
-emit(r' & & \multicolumn{3}{c}{Affected seeds} & \multicolumn{3}{c}{Largest ECE margin} \\',r'\cmidrule(lr){3-5}\cmidrule(lr){6-8}')
+begin('FrontierChanges',r'Changes in frontier membership on uncalibrated HIGGS.|The first row requires the leaders to retain their head-to-head preferences. The remaining rows require both to retain first place among all seven models. Columns 1--3 count draws by the exact number of affected seeds. The last three columns give the median and threshold counts for the largest ECE margin within each affected draw.','margins','lrrrrrrr','footnotesize')
+emit(r' & & \multicolumn{3}{c}{Seeds} & \multicolumn{3}{c}{Largest ECE margin} \\',r'\cmidrule(lr){3-5}\cmidrule(lr){6-8}')
 row('Event','Draws','1','2','3','Median',r'$>0.0005$',r'$>0.001$')
 emit(r'\midrule')
 event_names={'GPR_exit':'GPR-Net left','PLR_exit':'PLRResNet left','MLP_entry':'TabularMLP entered','either_change':'Either or both'}
@@ -156,8 +177,8 @@ for a in extra('frontier/margins'):
     row(event_names[a['event']],a['changed']+'/'+a['eligible'],a['exactly_1'],a['exactly_2'],a['exactly_3'],f"{float(a['median_max_ECE']):.6f}",a['gt_0005'],a['gt_001'])
 end()
 # Conditional changes under two aggregation rules and five partitions.
-begin('AggregationRules',r'Frontier changes conditional on retaining both original leaders at every seed (left) or by mean score (right). Each rule screens 1,000 draws separately. Rank gives the log loss rank of the mean ECE leader on the original data and throughout the eligible draws. Ranks 1 and 2 leave no room for a third model.','aggregation','llrrrrrrr','footnotesize')
-emit(r' & & \multicolumn{3}{c}{Any seed} & \multicolumn{4}{c}{Mean scores} \\',r'\cmidrule(lr){3-5}\cmidrule(lr){6-9}')
+begin('AggregationRules',r'Frontier changes with both leaders retained at every seed (left) or by mean score (right).|Each rule screens the same 1,000 draws separately. Rank gives the log loss rank of the mean ECE leader on the original data and throughout the eligible draws. Ranks 1 and 2 preclude a third member.','aggregation','llrrrrrrr','footnotesize')
+emit(r' & & \multicolumn{3}{c}{Change at any seed} & \multicolumn{4}{c}{Mean scores} \\',r'\cmidrule(lr){3-5}\cmidrule(lr){6-9}')
 row('Task','Map','Eligible','Changed',r'\%','Eligible','Changed',r'\%','Rank')
 ranks={(a['dataset'],a['condition']):a for a in extra('robustness/table_b2_geometry') if a['rule']=='mean'}
 for a in extra('robustness/six_conditions'):
@@ -172,9 +193,9 @@ for a in extra('robustness/six_conditions'):
     assert b['ECE_leader_loss_rank']==b['min_rank_in_retained']==b['max_rank_in_retained']
     row(labels[a['task']] if a['method']=='raw' else '',labels[a['method']],*block,b['ECE_leader_loss_rank'])
 end()
-begin('GridSensitivity',r'Uncalibrated HIGGS. Each grid retains draws preserving both leaders at all seeds and by mean score. Any and All count changes at one or more seeds and at all three, respectively. Mean counts changes in the frontier of mean scores. Only counts the subset of Mean with no change at any seed. The last four columns use the same 243 draws on all grids.','grids','rrrrrrrrrr','footnotesize')
+begin('GridSensitivity',r'Frontier changes by number of equal-width bins on uncalibrated HIGGS.|Each grid retains draws preserving both leaders at every seed and by mean score. \emph{Any} and \emph{All} count changes at one or more seeds and at all three, respectively. \emph{Mean} counts changes in the frontier of mean scores. \emph{Mean only} counts those with no change at any individual seed. The right block uses the same 243 draws on all grids.','grids','rrrrrrrrrr','footnotesize')
 emit(r' & \multicolumn{5}{c}{Grid-specific draws} & \multicolumn{4}{c}{Common draws} \\',r'\cmidrule(lr){2-6}\cmidrule(lr){7-10}')
-row('Bins','Eligible','Any','All','Mean','Only','Any','All','Mean','Only')
+row('Bins','Eligible','Any','All','Mean','Mean only','Any','All','Mean','Mean only')
 emit(r'\midrule')
 cross={(int(x['bins']),x['selection']):x for x in extra('robustness/cross_grid')}
 common={int(a['width']):a for a in extra('robustness/bins_common')}

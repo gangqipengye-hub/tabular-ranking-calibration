@@ -1,0 +1,3 @@
+rule,common_raw_draws,raw_front_changed,raw_MLP_entry_draws,raw_MLP_entry_cases,raw_MLP_entry_supported_draws,raw_MLP_entry_supported_cases,raw_MLP_entry_also_on_21_front,raw_MLP_entry_dominated_by_temperature_candidate_cases,raw_MLP_entry_dominated_by_temperature_TabularResNet_cases,retained_expanded_leaders,changed_expanded_front
+seedwise,599,349,223,271,5,7,0,271,270,41,5
+mean,599,76,48,48,1,1,0,48,48,279,8

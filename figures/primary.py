@@ -1,7 +1,7 @@
 """Rebuild Figures 1 and 2 and the supplementary leader plot from the six CPU reports.
 
 Run from any directory. Supply --root to point to a separate BINARY_V1.
-Every label, marker, line, and heat-map tile is a vector object.
+Every label, marker, line, and seed indicator is a vector object.
 """
 import argparse
 import itertools
@@ -12,7 +12,6 @@ from statistics import mean
 import matplotlib as mpl
 mpl.use("Agg")
 from matplotlib import pyplot as plt
-from matplotlib.patches import Rectangle
 
 HERE = Path(__file__).resolve().parent
 DATA = ("airlines", "higgs")
@@ -23,20 +22,8 @@ MODELS = ("XGBoost", "LightGBM", "CatBoost", "TabularMLP", "TabularResNet",
           "PLRResNet", "GPR-Net")
 TITLES = ("Raw", "Temperature scaling", "Isotonic regression")
 SHORT = ("Raw", "Temp.", "Iso.")
-MARKERS = ("o", "s", "^")
-COLORS = ("#4166AD", "#007F79", "#BB552A")
-INK = "#183449"
-SUBTLE = "#455D70"
-LINE = "#CEDAE2"
-GRID = "#DFE7EB"
-WHITE = "#FFFFFF"
+from plot_style import STYLE, INK, GRAY as SUBTLE, RULE as LINE, GUIDE as GRID, COLORS, marker
 WIDTH = 409
-mpl.rcParams.update({
-    "pdf.fonttype": 42, "pdf.use14corefonts": False,
-    "font.family": "DejaVu Sans", "font.size": 9, "axes.unicode_minus": False,
-    "text.color": INK, "figure.facecolor": WHITE, "savefig.facecolor": WHITE,
-    "lines.solid_capstyle": "round", "savefig.transparent": False,
-})
 
 
 def read_inputs(root, stability):
@@ -87,8 +74,7 @@ def line(ax, x1, y1, x2, y2, color=LINE, lw=.6):
 
 
 def point(ax, x, y, i, size=5.5):
-    ax.plot([x], [y], marker=MARKERS[i], ms=size + .6 * (i == 2),
-            mfc=COLORS[i], mec=COLORS[i], mew=.35, linestyle="none", zorder=4)
+    ax.plot([x], [y], **marker(i, size), zorder=4)
 
 
 def save(fig, name):
@@ -97,46 +83,50 @@ def save(fig, name):
     plt.close(fig)
 
 
+@mpl.rc_context(STYLE)
 def score_plot(reports):
-    fig, ax = sheet(280)
-    for i, x in enumerate((64, 116, 245)):
-        point(ax, x, 9, i)
-        label(ax, x+9, 9, TITLES[i], 9.4)
+    fig, ax = sheet(279)
+    for i, x in enumerate((74, 127, 249)):
+        point(ax, x, 8, i)
+        label(ax, x+8, 8, TITLES[i], 10.6)
     pitch = 29
     for k, model in enumerate(MODELS):
-        label(ax, 80, 53 + pitch*k, model, 9.5, align="right")
+        label(ax, 77, 51 + pitch*k, model, 10.6, align="right")
     for panel, d in enumerate(DATA):
-        left = (90, 258)[panel]
-        right = left + 141
+        left = (88, 257)[panel]
+        right = left + 142
         maximum, step = [(6, 1), (15, 3)][panel]
         def xcoord(v):
             return left + v * (right-left)/maximum
-        label(ax, left, 29, f"({chr(97+panel)})  {NAMES[d]}", 10.2, "bold")
+        label(ax, left, 27, f"({chr(97+panel)})  {NAMES[d]}", 11.5)
         for tick in range(0, maximum+1, step):
             x = xcoord(tick)
-            line(ax, x, 39, x, 241.5, GRID, .6)
-            label(ax, x, 252, str(tick), 9, align="center", color=SUBTLE)
-        for k in range(8):
-            y = 38.5 + k*pitch
-            line(ax, 2 if panel == 0 else left, y, right, y,
-                 LINE if k in (0,3,6,7) else "#EDF1F4", .7 if k in (0,7) else .48)
+            if tick and tick < maximum:
+                line(ax, x, 37, x, 239, GRID, .42)
+            line(ax, x, 239, x, 242, SUBTLE)
+            label(ax, x, 251, str(tick), 10, align="center")
+        line(ax,left,239,right,239,SUBTLE,.68)
+        for k in (3,6):
+            y = 36.5 + k*pitch
+            line(ax, 4 if panel==0 else left, y, right, y, "#C3C5C7", .46)
         for k, model in enumerate(MODELS):
             for i, mode in enumerate(MODES):
-                y = 53 + pitch*k + (i-1)*8
+                y = 51 + pitch*k + (i-1)*7.95
                 vals = [1000*reports[d,s,mode]["metrics"][model]["ece15"] for s in SEEDS]
                 assert 0 <= min(vals) <= max(vals) <= maximum
                 x0, x1 = xcoord(min(vals)), xcoord(max(vals))
-                line(ax, x0, y, x1, y, COLORS[i], 1.05)
+                line(ax, x0, y, x1, y, COLORS[i], .93)
                 for x in [x0, x1]:
-                    line(ax, x, y-1.95, x, y+1.95, COLORS[i], .76)
-                point(ax, xcoord(mean(vals)), y, i, 4.7)
-    label(ax, 244, 272, "15-bin ECE  ×  1,000", 9.6, align="center")
+                    line(ax, x, y-1.95, x, y+1.95, COLORS[i], .78)
+                point(ax, xcoord(mean(vals)), y, i, 5.2)
+    label(ax, 243, 270, "15-bin ECE  ×  1,000", 10.85, align="center")
     save(fig, "fig1_scores")
 
 
+@mpl.rc_context(STYLE)
 def pair_plot(reports):
     pairs = list(itertools.combinations(MODELS, 2))
-    freqs = {}
+    freqs, membership = {}, {}
     for d, mode in itertools.product(DATA, MODES):
         counter = dict.fromkeys(pairs, 0)
         for seed in SEEDS:
@@ -151,79 +141,86 @@ def pair_plot(reports):
                 if sign < 0:
                     counter[a,b] += 1
                     reversed_set.add(frozenset((a,b)))
+            membership[d,mode,seed] = reversed_set
             ref = z["logloss_vs_ece15"]
             assert ref["comparable"] == 21 and ref["reversals"] == len(reversed_set)
             assert {frozenset(p) for p in ref["reversed_pairs"]} == reversed_set
         freqs[d,mode] = [counter[p] for p in pairs]
-    fig, ax = sheet(397)
-    pitch = 14.55
-    first = 48
-    xs = (180, 219, 258, 307, 346, 385)
-    fills = ("#F1F5F7", "#ACD8D3", "#357F79", "#074E4D")
-    text = ("#687D8B", INK, WHITE, WHITE)
-    label(ax, 4, 28, "Model A", 9.5, "bold")
-    label(ax, 86, 28, "Model B", 9.5, "bold")
+    fig, ax = sheet(390)
+    pitch, first = 13.25, 46
+    xs = (169, 211, 253, 308, 350, 392)
+    label(ax, 3, 28, "Model A", 10.4)
+    label(ax, 76, 28, "Model B", 10.4)
     for k, d in enumerate(DATA):
-        label(ax, xs[1+3*k], 10, NAMES[d], 10.1, "bold", "center")
-        line(ax, xs[3*k]-18.5, 19.5, xs[3*k+2]+18.5, 19.5, LINE, .7)
-        for i in range(3):
-            x = xs[3*k+i]
-            label(ax, x, 29, SHORT[i], 9.2, "bold", "center", COLORS[i])
-    line(ax, 3, first-pitch/2-1, WIDTH-4, first-pitch/2-1, "#9EB2BF", .7)
+        label(ax, xs[1+3*k]-3, 8, NAMES[d], 11.5, "normal", "center")
+        line(ax, xs[3*k]-23, 17, xs[3*k+2]+16, 17, LINE, .64)
+        for i, title in enumerate(SHORT):
+            label(ax, xs[3*k+i]-3, 28, title, 10.3, "normal", "center")
+    line(ax, 2, 37, WIDTH-2, 37, INK, .77)
+    group = 0
     for j,(a,b) in enumerate(pairs):
-        y = first+j*pitch
-        if j==0 or a != pairs[j-1][0]:
-            label(ax, 4, y, a, 9.05, "bold")
+        start = j == 0 or a != pairs[j-1][0]
+        if j and start:
+            group += 1
+        y = first + j*pitch + group*4.1
+        if start:
+            label(ax, 3, y, a, 10.1)
             if j:
-                line(ax, 3, y-pitch/2, 156, y-pitch/2)
-        label(ax, 86, y, b, 9.15)
-        for x, vals in zip(xs, freqs.values()):
+                line(ax, 2, y-pitch/2-2, WIDTH-2, y-pitch/2-2, GRID, .55)
+        label(ax, 76, y, b, 10.1)
+        for x, ((d,mode), vals) in zip(xs, freqs.items()):
             n = vals[j]
-            ax.add_patch(Rectangle((x-18.75,y-pitch/2+.55),37.5,pitch-1.1,
-                                   facecolor=fills[n], edgecolor="none", zorder=2))
-            label(ax,x,y+.1,str(n),9.05,"bold" if n else "normal","center",text[n])
-    last = first+(len(pairs)-1)*pitch
-    line(ax, 3, last+pitch/2+2, WIDTH-4, last+pitch/2+2, "#9EB2BF", .8)
+            track = [frozenset((a,b)) in membership[d,mode,s] for s in SEEDS]
+            assert sum(track) == n
+            for k, present in enumerate(track):
+                ax.plot(x-15+k*6,y,marker="o",ms=3.85,linestyle="none",
+                        mfc=COLORS[1] if present else "white",
+                        mec=COLORS[1] if present else "#94979B",mew=.55)
+            label(ax,x+8,y,str(n),10.2,"bold" if n==3 else "normal","center",
+                  COLORS[1] if n==3 else (INK if n else "#66696C"))
+    last = y
+    line(ax, 2, last+10, WIDTH-2, last+10, INK, .65)
     for j,t in enumerate(("All three seeds", "At least one seed")):
-        y = last+23+j*17
-        label(ax, 4, y, t, 9.2, "bold")
+        y = last+22+j*16
+        label(ax, 3, y, t, 10.3)
         for x, vals in zip(xs, freqs.values()):
             n = sum(k >= (3 if j==0 else 1) for k in vals)
-            label(ax, x, y, str(n), 9.4, "bold", "center")
-    line(ax, 3, last+51, WIDTH-4, last+51, "#9EB2BF", .7)
+            label(ax, x-3, y, str(n), 10.4, "bold" if not j else "normal", "center")
+    line(ax, 2, last+49, WIDTH-2, last+49, INK, .8)
     save(fig,"fig2_pairs")
 
 
+@mpl.rc_context(STYLE)
 def leader_plot(ranks):
     fig, ax = sheet(384)
     x0, x1 = 197, 363
     pitch = 16.2
     for j,d in enumerate(DATA):
         top = j*191 + 9
-        label(ax,3,top,f"({chr(97+j)})  {NAMES[d]}",10.3,"bold")
-        label(ax, x0, top, "Resamples retaining the leader", 9.55,"bold")
+        label(ax,3,top,f"({chr(97+j)})  {NAMES[d]}",11.5,"normal")
+        label(ax, x0, top, "Resamples retaining the leader", 10.5,"normal")
         y0 = top+34
         for x,s,align in ((3,"Calibration","left"),(91,"Seed","center"),(116,"ECE leader","left")):
             label(ax,x,top+17,s,9.2,align=align,color=SUBTLE)
         for t in (0,25,50,75,100):
             x = x0+(x1-x0)*t/100
-            label(ax,x,top+17,str(t)+"%",8.65,align="center",color=SUBTLE)
-            line(ax,x,y0-.5*pitch,x,y0+8.5*pitch,GRID,.65)
+            label(ax,x,top+17,str(t)+"%",9.7,align="center",color=SUBTLE)
+            line(ax,x,y0-.5*pitch,x,y0+8.5*pitch,GRID,.45)
         for k in (0,3,6,9):
             y=y0+(k-.5)*pitch
-            line(ax,3,y,WIDTH-3,y,LINE if k not in (0,9) else "#A8BBC7",.65)
+            line(ax,3,y,WIDTH-3,y,LINE if k not in (0,9) else INK,.65)
         for i,mode in enumerate(MODES):
-            label(ax,3,y0+pitch*3*i,("Raw","Temperature","Isotonic")[i],9.05,"bold",color=COLORS[i])
+            label(ax,3,y0+pitch*3*i,("Raw","Temperature","Isotonic")[i],10,"normal",color=COLORS[i])
             for k,s in enumerate(SEEDS):
                 y = y0+pitch*(3*i+k)
                 r = ranks[d,s,mode]
                 value = r["same_ece_leader"]/10
                 x=x0+(x1-x0)*value/100
-                label(ax,91,y,str(s),9.1,align="center")
-                label(ax,116,y,r["ece_leader"],9.1)
+                label(ax,91,y,str(s),10,align="center")
+                label(ax,116,y,r["ece_leader"],10)
                 line(ax,x0,y,x,y,COLORS[i],1.05)
                 point(ax,x,y,i,5.3)
-                label(ax,405,y,f"{value:.1f}%",9.05,"bold","right",COLORS[i])
+                label(ax,405,y,f"{value:.1f}%",10,"normal","right",COLORS[i])
     save(fig,"supplement_leaders")
 
 

@@ -1,0 +1,9 @@
+task,seed,loss,ece,f0,eligible,changed,changed_classifier_set,calibration_only,base0
+airlines,42,GPR-Net-temperature,TabularResNet-temperature,TabularResNet-temperature|PLRResNet-temperature|GPR-Net-temperature,138,106,76,30,TabularResNet|PLRResNet|GPR-Net
+airlines,102,GPR-Net-raw,PLRResNet-temperature,GPR-Net-raw|PLRResNet-temperature|GPR-Net-isotonic,99,81,23,58,PLRResNet|GPR-Net
+airlines,202,GPR-Net-temperature,TabularMLP-temperature,GPR-Net-raw|TabularMLP-temperature|TabularResNet-temperature|PLRResNet-temperature|GPR-Net-temperature,106,105,97,8,TabularMLP|TabularResNet|PLRResNet|GPR-Net
+airlines,mean,GPR-Net-temperature,PLRResNet-temperature,GPR-Net-raw|PLRResNet-temperature|GPR-Net-temperature|GPR-Net-isotonic,119,114,5,109,PLRResNet|GPR-Net
+higgs,42,TabularResNet-temperature,TabularResNet-temperature,TabularResNet-temperature,312,0,0,0,TabularResNet
+higgs,102,TabularResNet-temperature,TabularResNet-temperature,TabularResNet-temperature,470,0,0,0,TabularResNet
+higgs,202,TabularResNet-temperature,PLRResNet-temperature,TabularResNet-temperature|PLRResNet-temperature,384,37,0,37,TabularResNet|PLRResNet
+higgs,mean,TabularResNet-temperature,PLRResNet-temperature,TabularResNet-temperature|PLRResNet-temperature,279,8,0,8,TabularResNet|PLRResNet

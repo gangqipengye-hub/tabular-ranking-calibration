@@ -1,0 +1,17 @@
+model_a,model_b,cases,frontier_cases,members
+CatBoost,LightGBM,4,0,airlines/raw/LightGBM/CatBoost | airlines/temperature/LightGBM/CatBoost | airlines/isotonic/LightGBM/CatBoost | higgs/raw/CatBoost/LightGBM
+CatBoost,TabularMLP,2,0,airlines/raw/CatBoost/TabularMLP | airlines/temperature/CatBoost/TabularMLP
+CatBoost,TabularResNet,2,0,airlines/raw/CatBoost/TabularResNet | airlines/temperature/CatBoost/TabularResNet
+CatBoost,XGBoost,2,0,airlines/raw/XGBoost/CatBoost | higgs/temperature/XGBoost/CatBoost
+GPR-Net,PLRResNet,2,2,airlines/temperature/GPR-Net/PLRResNet | higgs/raw/PLRResNet/GPR-Net
+GPR-Net,TabularMLP,3,0,airlines/temperature/GPR-Net/TabularMLP | higgs/raw/TabularMLP/GPR-Net | higgs/temperature/TabularMLP/GPR-Net
+GPR-Net,TabularResNet,2,1,airlines/temperature/GPR-Net/TabularResNet | higgs/raw/TabularResNet/GPR-Net
+LightGBM,PLRResNet,3,0,airlines/raw/LightGBM/PLRResNet | airlines/temperature/LightGBM/PLRResNet | airlines/isotonic/LightGBM/PLRResNet
+LightGBM,TabularMLP,3,0,airlines/raw/LightGBM/TabularMLP | airlines/temperature/LightGBM/TabularMLP | airlines/isotonic/LightGBM/TabularMLP
+LightGBM,TabularResNet,2,0,airlines/raw/LightGBM/TabularResNet | airlines/temperature/LightGBM/TabularResNet
+PLRResNet,TabularMLP,1,0,airlines/raw/PLRResNet/TabularMLP
+PLRResNet,TabularResNet,2,1,airlines/raw/PLRResNet/TabularResNet | higgs/raw/TabularResNet/PLRResNet
+PLRResNet,XGBoost,2,0,airlines/temperature/XGBoost/PLRResNet | airlines/isotonic/XGBoost/PLRResNet
+TabularMLP,TabularResNet,2,0,airlines/raw/TabularResNet/TabularMLP | airlines/isotonic/TabularResNet/TabularMLP
+TabularMLP,XGBoost,3,0,airlines/raw/XGBoost/TabularMLP | airlines/temperature/XGBoost/TabularMLP | airlines/isotonic/XGBoost/TabularMLP
+TabularResNet,XGBoost,2,0,airlines/raw/XGBoost/TabularResNet | airlines/temperature/XGBoost/TabularResNet
