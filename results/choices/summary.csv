@@ -1,0 +1,10 @@
+bins,screen,n,raw_changes,expanded_changes,temperature_resnet_selected,max_temperature_resnet_ece,min_temperature_resnet_loss_margin,raw_original,expanded_original,XGBoost,LightGBM,CatBoost,TabularMLP,TabularResNet,PLRResNet,GPR-Net
+15,all,1000,276,0,1000,0.003426991009,1.5422094e-05,TabularResNet/raw,TabularResNet/temperature,0,0,0,10,724,260,6
+15,raw_eligible,599,219,0,599,0.003426991009,1.6399192e-05,TabularResNet/raw,TabularResNet/temperature,0,0,0,8,380,206,5
+15,expanded_mean,279,80,0,279,0.003239702783,2.280157e-05,TabularResNet/raw,TabularResNet/temperature,0,0,0,1,199,79,0
+15,expanded_joint,7,3,0,7,0.00267829707,4.9298514e-05,TabularResNet/raw,TabularResNet/temperature,0,0,0,0,4,3,0
+20,all,1000,441,0,1000,0.003851264419,1.5422094e-05,TabularResNet/raw,TabularResNet/temperature,0,0,0,43,559,343,55
+20,raw_eligible,460,266,0,460,0.003839849155,2.7392286e-05,TabularResNet/raw,TabularResNet/temperature,0,0,0,22,194,195,49
+20,raw_mean_only,7,7,0,7,0.003584138822,6.6298432e-05,TabularResNet/raw,TabularResNet/temperature,0,0,0,3,0,2,2
+20,expanded_mean,369,129,0,369,0.003558474068,2.1004801e-05,TabularResNet/raw,TabularResNet/temperature,0,0,0,20,240,86,23
+20,expanded_joint,1,0,0,1,0.002539286424,4.6556876e-05,TabularResNet/raw,TabularResNet/temperature,0,0,0,0,1,0,0

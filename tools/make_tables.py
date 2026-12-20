@@ -75,7 +75,7 @@ selected=[('airlines','raw','XGBoost','TabularMLP'),('airlines','raw','LightGBM'
           ('airlines','isotonic','LightGBM','PLRResNet'),('higgs','raw','TabularResNet','GPR-Net'),
           ('higgs','temperature','XGBoost','CatBoost'),('higgs','temperature','TabularMLP','GPR-Net')]
 def fmt(x):return f'{int(x):,}'
-begin('Directions',r'Six of the 37 cases, selected post hoc to illustrate retention and switches.|The first model has lower loss and the second lower ECE. A gives minimum gaps across seeds ($\times 1{,}000$) and counts for 1,000 draws per seed. B uses a separate set of 1,000 draws shared across seeds. Opposite allows either direction of disagreement at every seed. Loss, ECE and Both require the original preferences at every seed. Full results are in \nolinkurl{results/selection/direction.csv}. XGB, LGB and Cat denote XGBoost, LightGBM and CatBoost. MLP, Res, PLR and GPR denote TabularMLP, TabularResNet, PLRResNet and GPR-Net.','directions','lllrrrrr','footnotesize','!htb')
+begin('Directions',r'Six of the 37 cases, selected post hoc to illustrate retention and switches.|The first model has lower loss and the second lower ECE. A gives minimum gaps across seeds ($\times 1{,}000$). Within-seed columns count draws retaining both observed preferences out of 1,000 draws per seed. B uses a separate set of 1,000 draws shared across seeds. Opposite allows either direction of disagreement at every seed. Loss, ECE and Both require the original preferences at every seed. The archive gives all pairs in \nolinkurl{joint_direction.csv} (A) and \nolinkurl{selection/direction.csv} (gaps and B) under \nolinkurl{results/}. XGB, LGB and Cat denote XGBoost, LightGBM and CatBoost. MLP, Res, PLR and GPR denote TabularMLP, TabularResNet, PLRResNet and GPR-Net.','directions','lllrrrrr','footnotesize','!htb')
 emit(r'\multicolumn{8}{@{}l}{\textit{A. Original gaps and separate within-seed draws}} \\[2pt]')
 row('','','',r'\multicolumn{2}{c}{Min. gap}',r'\multicolumn{3}{c}{Within seed}')
 emit(r'\cmidrule(lr){4-5}\cmidrule(lr){6-8}')
@@ -167,11 +167,11 @@ for d in ds:
         row(m if short[m]!='Prior' else 'Tree prior',*(f"{float(summary[d,m,mode][k+'_mean']):.6f}" for mode in modes[1:] for k in ('logloss','brier','ece15')))
 end()
 # Exploratory raw-HIGGS decomposition. Counts are shared draws, not individual seeds.
-begin('FrontierChanges',r'Changes in frontier membership on uncalibrated HIGGS.|The first row requires the leaders to retain their head-to-head preferences. The remaining rows require both to retain first place among all seven models. Columns 1--3 count draws by the exact number of affected seeds. The last three columns give the median and threshold counts for the largest ECE margin within each affected draw.','margins','lrrrrrrr','footnotesize')
+begin('FrontierChanges',r'Changes in frontier membership on uncalibrated HIGGS.|The first row requires the leaders to retain their head-to-head preferences. The remaining rows require both to retain first place among all seven models. The last row includes either or both of the preceding events (PLRResNet exit and TabularMLP entry). The three columns under Seeds count draws by the exact number of affected seeds. The last three columns give the median and threshold counts for the largest ECE margin within each affected draw.','margins','lrrrrrrr','footnotesize')
 emit(r' & & \multicolumn{3}{c}{Seeds} & \multicolumn{3}{c}{Largest ECE margin} \\',r'\cmidrule(lr){3-5}\cmidrule(lr){6-8}')
 row('Event','Draws','1','2','3','Median',r'$>0.0005$',r'$>0.001$')
 emit(r'\midrule')
-event_names={'GPR_exit':'GPR-Net left','PLR_exit':'PLRResNet left','MLP_entry':'TabularMLP entered','either_change':'Either or both'}
+event_names={'GPR_exit':'GPR-Net left','PLR_exit':'PLRResNet left','MLP_entry':'TabularMLP entered','either_change':'PLR exit or MLP entry'}
 for a in extra('frontier/margins'):
     if a['event']=='PLR_exit':emit(r'\midrule')
     row(event_names[a['event']],a['changed']+'/'+a['eligible'],a['exactly_1'],a['exactly_2'],a['exactly_3'],f"{float(a['median_max_ECE']):.6f}",a['gt_0005'],a['gt_001'])
@@ -207,6 +207,19 @@ for a in extra('robustness/bins'):
     assert x['eligible']==a['eligible'] and y['eligible']==b['common_eligible']=='243'
     assert x['any_fit']==a['any_change'] and y['any_fit']==b['any_change']
     row(k,x['eligible'],x['any_fit'],a['all_change'],x['mean_changed'],x['mean_only'],y['any_fit'],b['all_seeds'],y['mean_changed'],y['mean_only'])
+end()
+# The two grids have different leader-preserving samples.
+begin('ChoiceChanges',r'Frontier membership and classifier choice on uncalibrated HIGGS.|Each grid retains draws preserving both metric leaders at every seed and by mean score. We compare the frontier and choice with those on the original sample for that grid. The choice minimizes mean log loss subject to mean ECE at most $0.004$. The original choice was TabularResNet on both grids.','choice','rlrrr')
+row('Bins','Mean-score frontier','Same choice','New choice','Total')
+cross=extra('choices/cross_tab')
+for grid in ('15','20'):
+    emit(r'\midrule')
+    cell=[q for q in cross if q['bins']==grid]
+    assert [q['frontier'] for q in cell]==['unchanged','changed']
+    cols=('unchanged','changed','total')
+    for i,q in enumerate(cell):
+        row(grid if not i else '',q['frontier'].capitalize(),*(q[c] for c in cols))
+    row('','Total',*(sum(int(q[c]) for q in cell) for c in cols))
 end()
 (base/'paper').mkdir(exist_ok=True)
 (base/'paper/tables_auto.tex').write_text('\n'.join(out)+'\n',encoding='utf8',newline='\n')

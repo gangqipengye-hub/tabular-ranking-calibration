@@ -1,6 +1,6 @@
 # When Log Loss and Calibration Error Disagree on Tabular Classifiers
 
-[Release v1.3.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.3.0) · [Training setup](../tools/prepare_training.py) · [Observed scores](../evidence/BINARY_V1/scores.csv) · [Six settings](../results/robustness/six_conditions.csv) · [Binning checks](../results/robustness/bins.csv)
+[Release v1.4.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.4.0) · [Training setup](../tools/prepare_training.py) · [Observed scores](../evidence/BINARY_V1/scores.csv) · [Six settings](../results/robustness/six_conditions.csv) · [Binning checks](../results/robustness/bins.csv)
 
 We compare log loss with expected calibration error (ECE) on Airlines and HIGGS. The seven classifiers share 1,000 paired test draws across three training seeds. A separate five-fold tree ensemble serves as a control.
 
@@ -8,13 +8,28 @@ On uncalibrated HIGGS with 15 bins, the log loss and ECE leaders stayed first at
 
 With 20 bins we found seven of 460 eligible draws in which the frontier of mean scores changed while all three individual frontiers stayed the same. Each involved TabularMLP entering the mean-score frontier. See the [seven draws and original scores](../results/robustness/mean_only_20.csv) and [all five grids](../results/robustness/cross_grid.csv). These are post hoc analyses of the recorded fits on a fixed split.
 
+## Does the selected classifier change?
+
+On HIGGS we minimized mean log loss among candidates with mean ECE at most 0.004. The limit was chosen after inspecting the scores. We averaged each score across three training seeds and held the calibration maps fixed.
+
+| Equal-width bins | Raw mean-score frontier | Same classifier | Different classifier | Draws |
+| --- | --- | ---: | ---: | ---: |
+| 15 | Unchanged | 345 | 178 | 523 |
+| 15 | Changed | 35 | 41 | 76 |
+| 20 | Unchanged | 136 | 211 | 347 |
+| 20 | Changed | 58 | 55 | 113 |
+
+The [cross-tabulation](../results/choices/cross_tab.csv) compares seven uncalibrated classifiers with the original sample for each grid. Both metric leaders had to stay first at every seed and by mean score. This left 599 draws with 15 bins and 460 with 20 bins. The original choice was TabularResNet.
+
+Using [all 1,000 draws](../results/choices/summary.csv) without this filter gave 276 changes with 15 bins and 441 with 20 bins. Among 21 versions (seven classifiers, each raw, temperature-scaled and isotonic), temperature-scaled TabularResNet had the lowest mean loss and met the limit on the original sample and in every draw on both grids. These results concern resampling the test rows for the recorded fits on a single split.
+
 ## Choose your starting point
 
-**CPU analysis.** Clone this repository at tag `v1.3.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.3.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 resampled score arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
+**CPU analysis.** Clone this repository at tag `v1.4.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.4.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 original score arrays plus the HIGGS 20-bin ECE array, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
 
-**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. This is the unchanged v1.2.0 asset, SHA-256 `24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1`. The v1.3.0 release lists both ZIP hashes in one checksum file. The raw feature matrices and trained weights are excluded.
+**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. This is the unchanged v1.2.0 asset, SHA-256 `24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1`. The v1.4.0 release lists both ZIP hashes in one checksum file. The raw feature matrices and trained weights are excluded.
 
-1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.3.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
+1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.4.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
 2. Use a separate analysis directory. Each ZIP also contains its own file called `SHA256SUMS.txt`. Keep all three manifests separate. From the analysis root, verify the analysis contents before regeneration. Run `python -B tools/package_rows.py --verify row_outputs.zip` after placing the intact row ZIP there.
 3. For the original from-row replay, extract **only** the `original_npz/` subtree of the row archive into that directory. Keep the intact ZIP for the edge and binning checks. See [the row-level guide](../ROW_OUTPUTS.md). Use copies because the analysis commands regenerate derived files.
 
@@ -42,7 +57,7 @@ python -B ../fresh-training/run.py --mode fit --out ../fresh-training/output --c
 **Colab or any host with /content.** If /content exists, the runner checks that /content/drive is a mount point, /content/drive/MyDrive exists and the output directory is below MyDrive. On Colab, mount Drive first. Starting from /content/analysis with the training copy at /content/fresh-training, choose new output and cache paths for this run.
 
 ```text
-python -B /content/fresh-training/run.py --mode fit --out /content/drive/MyDrive/tabular-v130-new-run --cache /content/tabular-v130-cache
+python -B /content/fresh-training/run.py --mode fit --out /content/drive/MyDrive/tabular-v140-new-run --cache /content/tabular-v140-cache
 ```
 
 Compare the downloaded Airlines file SHA-256 against [the input digest](../ROW_OUTPUTS.md) and the resulting partition identifiers against the archived records before comparing any new scores. Keep new predictions and checksums separate. The original fits used an A100 and CPU LightGBM. The staging and CPU analysis paths were checked in this revision. Full training was not repeated. Different hardware or library versions can change results.
@@ -72,6 +87,7 @@ python -B tools/frontier.py
 python -B tools/aggregate_scores.py
 python -B tools/selection_geometry.py
 python -B tools/decision_checks.py
+python -B tools/choice_stability.py
 python -B tools/make_tables.py
 python -B figures/primary.py
 python -B figures/contrasts.py
@@ -87,9 +103,17 @@ The audit_session report refers to the archived training summary. The later boot
 [decision_checks.py](../tools/decision_checks.py) regenerates nine CSVs in results/decisions from the score arrays and archived 20-bin means. To rebuild those means from individual predictions, follow the binning instructions below and rerun the decision script.
 
 * [15-bin entries](../results/decisions/raw15_summary.csv) and [per-entry results](../results/decisions/raw15_entry_diagnostics.csv) distinguish 223 draws from 271 individual entries of TabularMLP. A positive linear weight could make it optimal in seven entries in five draws. With mean scores, one of 48 entries met this criterion. [Leader screens](../results/decisions/higgs_seed_screens.csv) show how the denominators change when conditioning on just one fit.
-* [20-bin bounds](../results/decisions/mean_only20_linear_bounds.csv) use the original scores (row 0) and the seven mean-only entries. No positive weight on ECE alongside unit weight on log loss selected TabularMLP in these seven draws. A post hoc mean ECE cap of 0.004 selected TabularMLP in draws 588, 716 and 986. We chose the cap to illustrate a decision after inspecting the scores.
+* [20-bin bounds](../results/decisions/mean_only20_linear_bounds.csv) use the original scores (row 0) and the seven mean-only entries. No positive weight on ECE alongside unit weight on log loss selected TabularMLP in these seven draws. Minimizing mean loss under a post hoc mean ECE cap of 0.004 selected TabularMLP in draws 588, 716 and 986. We chose the cap to illustrate a decision after inspecting the scores.
 * [21 candidates](../results/decisions/pipelines_review.csv) and [398 eligible mean-score draws](../results/decisions/pipelines_draws.csv) allow raw, temperature-scaled and isotonic versions to compete. On Airlines, 114 of 119 eligible draws changed the frontier, including 109 changes to calibration options alone. All eight changes in 279 eligible HIGGS draws involved calibration options alone. Eligibility depends on the expanded candidate set.
-* [Figure 3a observations](../results/decisions/figure3a_cases.csv), [pair identities](../results/decisions/pair_units.csv) and [descriptive correlations](../results/decisions/pair_correlations.csv) distinguish 37 cases from 16 unordered pairs. The 30 Airlines and seven HIGGS cases share models and test rows. [Direction counts](../results/selection/direction.csv) include the illustrative cases in Table 5.
+* [Figure 3a observations](../results/decisions/figure3a_cases.csv), [pair identities](../results/decisions/pair_units.csv) and [descriptive correlations](../results/decisions/pair_correlations.csv) distinguish 37 cases from 16 unordered pairs. The 30 Airlines and seven HIGGS cases share models and test rows. [Within-seed counts](../results/joint_direction.csv) and [shared-draw counts and gaps](../results/selection/direction.csv) include the illustrative cases in Table 5.
+
+### Replaying the decision rule
+
+[choice_stability.py](../tools/choice_stability.py) rebuilds the six CSVs in [results/choices](../results/choices/) from the score arrays, including [higgs_ece20.npy](../results/choices/higgs_ece20.npy). Its axes are original sample followed by draws 1 through 1,000, seeds 42, 102 and 202, then raw, temperature-scaled and isotonic blocks of seven models in the order in [selection_geometry.py](../tools/selection_geometry.py). Use the row archive commands below to regenerate this array.
+
+* [Draws](../results/choices/draws.csv) records both choices and the membership indicators. Row 0 on each grid is the original sample. The [summary](../results/choices/summary.csv) uses all draws, the raw leader filter, the seven mean-only frontier changes with 20 bins, and separate filters based on the expanded candidates. The 460 draws used in Table 6 are selected among the raw classifiers. Requiring only the two mean-score leaders among the 21 to stay first instead gives 369 draws for 20 bins.
+* [Candidate scores](../results/choices/examples.csv) covers the original sample and the seven 20-bin cases. Although all three individual frontiers stayed fixed in those draws, the choices at each seed changed. At limits of 0.00392, 0.00400, 0.00401 and 0.00420, [TabularMLP was selected](../results/choices/thresholds.csv) by mean loss in 4, 3, 2 and 0 of these seven draws.
+* [Refitting checks](../results/choices/switches.csv) count changes in the 15-bin ECE leader on both tasks using the archived refits. For the same two classifiers, requiring opposite leads greater than 0.001 before and after isotonic refitting leaves 14 of 2,097 switches on Airlines and 51 of 2,035 on HIGGS. The threshold is descriptive.
 
 ## Figures
 
@@ -116,6 +140,7 @@ python -B tools/cross_grid.py row_outputs.zip
 python -B tools/aggregate_scores.py
 python -B tools/selection_geometry.py
 python -B tools/decision_checks.py
+python -B tools/choice_stability.py --rows row_outputs.zip
 python -B tools/make_tables.py
 ```
 

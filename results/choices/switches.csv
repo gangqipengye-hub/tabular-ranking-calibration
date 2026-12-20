@@ -1,0 +1,5 @@
+dataset,map,switches,refit_gap_gt_001,both_gaps_gt_001,both_top_two_gt_001
+airlines,temperature,775,0,0,0
+airlines,isotonic,2097,215,14,0
+higgs,temperature,508,0,0,0
+higgs,isotonic,2035,515,51,0

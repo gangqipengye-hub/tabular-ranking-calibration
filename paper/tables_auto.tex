@@ -107,7 +107,7 @@ HIGGS & Temp. & XGB / Cat & Yes & 935 & 1,000 & 935 & 935 \\
  & Temp. & MLP / GPR & Yes & 233 & 1,000 & 233 & 233 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{4pt}\raggedright\footnotesize The first model has lower loss and the second lower ECE. A gives minimum gaps across seeds ($\times 1{,}000$) and counts for 1,000 draws per seed. B uses a separate set of 1,000 draws shared across seeds. Opposite allows either direction of disagreement at every seed. Loss, ECE and Both require the original preferences at every seed. Full results are in \nolinkurl{results/selection/direction.csv}. XGB, LGB and Cat denote XGBoost, LightGBM and CatBoost. MLP, Res, PLR and GPR denote TabularMLP, TabularResNet, PLRResNet and GPR-Net.\par
+\par\vspace{4pt}\raggedright\footnotesize The first model has lower loss and the second lower ECE. A gives minimum gaps across seeds ($\times 1{,}000$). Within-seed columns count draws retaining both observed preferences out of 1,000 draws per seed. B uses a separate set of 1,000 draws shared across seeds. Opposite allows either direction of disagreement at every seed. Loss, ECE and Both require the original preferences at every seed. The archive gives all pairs in \nolinkurl{joint_direction.csv} (A) and \nolinkurl{selection/direction.csv} (gaps and B) under \nolinkurl{results/}. XGB, LGB and Cat denote XGBoost, LightGBM and CatBoost. MLP, Res, PLR and GPR denote TabularMLP, TabularResNet, PLRResNet and GPR-Net.\par
 \end{table}%
 }
 
@@ -298,10 +298,10 @@ GPR-Net left & 306/905 & 263 & 40 & 3 & 0.000265 & 68 & 5 \\
 \midrule
 PLRResNet left & 193/599 & 156 & 35 & 2 & 0.000258 & 39 & 3 \\
 TabularMLP entered & 223/599 & 186 & 26 & 11 & 0.000369 & 81 & 11 \\
-Either or both & 349/599 & 266 & 67 & 16 & 0.000354 & 117 & 14 \\
+PLR exit or MLP entry & 349/599 & 266 & 67 & 16 & 0.000354 & 117 & 14 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{4pt}\raggedright\footnotesize The first row requires the leaders to retain their head-to-head preferences. The remaining rows require both to retain first place among all seven models. Columns 1--3 count draws by the exact number of affected seeds. The last three columns give the median and threshold counts for the largest ECE margin within each affected draw.\par
+\par\vspace{4pt}\raggedright\footnotesize The first row requires the leaders to retain their head-to-head preferences. The remaining rows require both to retain first place among all seven models. The last row includes either or both of the preceding events (PLRResNet exit and TabularMLP entry). The three columns under Seeds count draws by the exact number of affected seeds. The last three columns give the median and threshold counts for the largest ECE margin within each affected draw.\par
 \end{table}%
 }
 
@@ -356,6 +356,32 @@ Bins & Eligible & Any & All & Mean & Mean only & Any & All & Mean & Mean only \\
 \bottomrule
 \end{tabular*}
 \par\vspace{4pt}\raggedright\footnotesize Each grid retains draws preserving both leaders at every seed and by mean score. \emph{Any} and \emph{All} count changes at one or more seeds and at all three, respectively. \emph{Mean} counts changes in the frontier of mean scores. \emph{Mean only} counts those with no change at any individual seed. The right block uses the same 243 draws on all grids.\par
+\end{table}%
+}
+
+\newcommand{\ChoiceChanges}{%
+\begin{table}[!htbp]
+\centering
+\caption{Frontier membership and classifier choice on uncalibrated HIGGS.}
+\label{tab:choice}
+\vspace{5pt}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrr@{}}
+\toprule
+Bins & Mean-score frontier & Same choice & New choice & Total \\
+\midrule
+15 & Unchanged & 345 & 178 & 523 \\
+ & Changed & 35 & 41 & 76 \\
+ & Total & 380 & 219 & 599 \\
+\midrule
+20 & Unchanged & 136 & 211 & 347 \\
+ & Changed & 58 & 55 & 113 \\
+ & Total & 194 & 266 & 460 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize Each grid retains draws preserving both metric leaders at every seed and by mean score. We compare the frontier and choice with those on the original sample for that grid. The choice minimizes mean log loss subject to mean ECE at most $0.004$. The original choice was TabularResNet on both grids.\par
 \end{table}%
 }
 
