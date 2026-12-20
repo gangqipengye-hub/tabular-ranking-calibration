@@ -39,11 +39,30 @@ def read_inputs():
         assert not d["GPR_off_seeds"] and int(d["PLR_GPR_pair"])
         check[int(bool(d["PLR_off_seeds"])) + 2*int(bool(d["MLP_on_seeds"]))] += 1
     assert check == counts
-    return pairs, front, counts
+    # One shared draw may change several fits. Count that draw only once
+    # for each affected seed and once for the union.
+    margin, = [r for r in read_table("frontier/margins.csv") if r["event"] == "either_change"]
+    seeds = ("42", "102", "202")
+    by_seed = [int(margin["seed_" + seed]) for seed in seeds]
+    affected = [set(d["PLR_off_seeds"].split("|") + d["MLP_on_seeds"].split("|")) - {""}
+                for d in draws]
+    assert all(ids <= set(seeds) for ids in affected)
+    assert by_seed == [sum(s in ids for ids in affected) for s in seeds]
+    union = sum(bool(ids) for ids in affected)
+    assert union == sum(counts[1:]) == int(margin["changed"])
+    # Use the same eligible draws for both rules, not the larger group
+    # obtained by screening on mean-score leaders alone.
+    matched = read_table("robustness/higgs_matched.csv")
+    assert len(draws) == int(margin["eligible"]) == sum(int(r["n"]) for r in matched)
+    assert union == sum(int(r["n"]) for r in matched if int(r["seedwise_changed"]))
+    mean_changed = sum(int(r["n"]) for r in matched if int(r["means_changed"]))
+    changes = [(f"Seed {s}", n) for s, n in zip(seeds, by_seed)]
+    changes.extend([("Any seed", union), ("Mean scores", mean_changed)])
+    return pairs, front, counts, changes
 
 
 def make():
-    pairs, front, counts = read_inputs()
+    pairs, front, counts, changes = read_inputs()
     mpl.rcParams.update({
         "font.family": "DejaVu Sans", "font.size": 9, "pdf.fonttype": 42,
         "axes.spines.right": False, "axes.spines.top": False, "axes.linewidth": .6,
@@ -133,24 +152,31 @@ def make():
     # (c) Classify a shared draw by whether an entry or exit occurred at any seed.
     total = sum(counts)
     text(5, 376, f"(c)  Uncalibrated HIGGS with both leaders unchanged ({total} draws)", 10.2, bold=True)
+    text(5, 394, "Entries and exits across seeds", 9.1, bold=True)
     x = 5
     colors = [PALE, RUST, TEAL, INK]
     for i, (n, color) in enumerate(zip(counts, colors)):
-        w = (W-10)*n/total
-        rect(x, 390, w, 21, color)
+        w = 186*n/total
+        rect(x, 402, w, 17, color)
         if i:
-            line([x, x], [390, 411], color="white", width=1)
-        text(x+w/2, 400.5, str(n), 10.1, color="white" if i else INK, align="center", bold=True)
+            line([x, x], [402, 419], color="white", width=1)
+        text(x+w/2, 410.5, str(n), 9.5, color="white" if i else INK, align="center", bold=True)
         x += w
-    x0 = 5 + (W-10)*counts[0]/total
-    line([x0, x0, W-5, W-5], [414, 418, 418, 414])
-    changed = total - counts[0]
-    text((x0+W-5)/2, 427, f"Frontier changed in {changed} draws ({changed/total:.1%})",
-         9.1, align="center", bold=True)
-    key(5, 449, colors[0], "No change in membership")
-    key(210, 449, colors[1], "Exit only (PLRResNet)")
-    key(5, 466, colors[2], "Entry only (TabularMLP)")
-    key(210, 466, colors[3], "Both exit and entry")
+    key(5, 430, colors[0], "No change in membership")
+    key(5, 443, colors[1], "Exit only (PLRResNet)")
+    key(5, 456, colors[2], "Entry only (TabularMLP)")
+    key(5, 469, colors[3], "Both exit and entry")
+
+    # Explicit denominators emphasize the matched subset for the two rules.
+    text(211, 394, "Frontier", 9.1, bold=True)
+    text(346, 394, "Changes", 9.1, align="right", bold=True)
+    text(401, 394, "Rate", 9.1, align="right", bold=True)
+    line([209, 404], [401, 401], color=SLATE)
+    line([209, 404], [446, 446], color=GRID)
+    for i, ((label, n), y) in enumerate(zip(changes, (409, 423, 437, 455, 469))):
+        text(211, y, label, 9, bold=i >= 3)
+        text(346, y, f"{n} / {total}", 9, align="right", bold=i >= 3)
+        text(401, y, f"{n/total:.1%}", 9, align="right", bold=i >= 3)
     fig.savefig(HERE/"fig3_selection.pdf", metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
 

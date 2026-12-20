@@ -1,0 +1,7 @@
+rule,changed,eligible,percent
+42,91,599,15.192
+102,300,599,50.083
+202,57,599,9.516
+fit_weighted_equally,448,1797,24.93
+any_seed,349,599,58.264
+mean_scores,76,599,12.688

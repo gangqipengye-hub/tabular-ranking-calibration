@@ -1,18 +1,20 @@
 # When Log Loss and Calibration Error Disagree on Tabular Classifiers
 
-[Release v1.1.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.1.0) · [Training setup](tools/prepare_training.py) · [Observed scores](evidence/BINARY_V1/scores.csv) · [Six settings](results/robustness/six_conditions.csv) · [Binning checks](results/robustness/bins.csv)
+[Release v1.2.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.2.0) · [Training setup](tools/prepare_training.py) · [Observed scores](evidence/BINARY_V1/scores.csv) · [Six settings](results/robustness/six_conditions.csv) · [Binning checks](results/robustness/bins.csv)
 
 We compare log loss with expected calibration error (ECE) on Airlines and HIGGS. The seven classifiers share 1,000 paired test draws across three training seeds. A separate five-fold tree ensemble serves as a control.
 
-On uncalibrated HIGGS, both metric leaders stayed first at each seed in 599 draws. The set of undominated classifiers changed at one or more seeds in 349 of those draws, but in only 76 when we averaged each classifier's two scores separately across seeds. The [matched counts](results/robustness/higgs_matched.csv) describe the same 599 draws. The mean-score rule alone retained both leaders in 932 draws, with 108 changes. Among the six settings, only uncalibrated HIGGS showed a change under that rule. The aggregation and binning checks are post hoc and conditional on these fitted models.
+On uncalibrated HIGGS with 15 bins, the log loss and ECE leaders stayed first at all three training seeds in 599 shared draws. The Pareto frontier changed in 91, 300 and 57 of those draws at seeds 42, 102 and 202. The union included 349 draws. Ranking the mean scores gave 76 changes in the same 599 draws. The union checks three fitted frontiers, whereas the mean scores define a single frontier.
+
+With 20 bins we found seven of 460 eligible draws in which the frontier of mean scores changed while all three individual frontiers stayed the same. Each involved TabularMLP entering the mean-score frontier. See the [seven draws and original scores](results/robustness/mean_only_20.csv) and [all five grids](results/robustness/cross_grid.csv). These are post hoc analyses of the recorded fits on a fixed split.
 
 ## Choose your starting point
 
-**CPU analysis.** Clone this repository at tag `v1.1.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.1.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 resampled score arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
+**CPU analysis.** Clone this repository at tag `v1.2.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 resampled score arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
 
-**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.1.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. These payloads match v1.0.0. Only the guide and its checksum changed. The raw feature matrices and trained weights are excluded.
+**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. These payloads match v1.0.0 and v1.1.0. Only the guide and its checksum changed. The raw feature matrices and trained weights are excluded.
 
-1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.1.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
+1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
 2. Use a separate analysis directory. Each ZIP also contains its own file called `SHA256SUMS.txt`. Keep all three manifests separate. From the analysis root, verify the analysis contents before regeneration. Run `python -B tools/package_rows.py --verify row_outputs.zip` after placing the intact row ZIP there.
 3. For the original from-row replay, extract **only** the `original_npz/` subtree of the row archive into that directory. Keep the intact ZIP for the edge and binning checks. See [the row-level guide](ROW_OUTPUTS.md). Use copies because the analysis commands regenerate derived files.
 
@@ -25,13 +27,25 @@ python -B tools/prepare_training.py ../fresh-training
 
 These commands use the Python standard library. They check four original modules, all six ordered HIGGS filenames and their recorded hashes against the [resolution record](evidence/BINARY_V1/higgs_resolution.json). They place [the corrected loader](evidence/corrected_data_pipeline.py) only in a new directory. These offline checks do not download the shards or verify the remote payloads. The training loader verifies the actual file digests at download time.
 
-In a separate training environment, install the dependencies listed in the staged `requirements.txt`, including PyArrow, huggingface-hub and GPU-enabled PyTorch and XGBoost. See [recorded versions](evidence/BINARY_V1/versions.json). Inspect `python -B ../fresh-training/run.py --help` before starting. The following optional command downloads data and trains models. It requires GPU resources and is outside the CPU reproduction path.
+### Optional full training on an A100
+
+The [full runner](evidence/BINARY_V1/source/run.py) checks that CUDA device 0 is an NVIDIA A100, that PyTorch can use CUDA and that XGBoost version 2 or newer was built with CUDA. Use a separate environment with PyArrow, huggingface-hub and all packages in the staged requirements.txt. See the [recorded versions](evidence/BINARY_V1/versions.json). The runner requires at least 8 GiB free on the cache volume. Allow additional working and output space. Check the staged entry point with `python -B ../fresh-training/run.py --help`.
+
+These optional commands download data and train models. They are excluded from CPU replay. Use one command only after preparing a new training directory from the analysis root.
+
+**A100 host without /content.** The following example uses sibling directories on local storage.
 
 ```text
 python -B ../fresh-training/run.py --mode fit --out ../fresh-training/output --cache ../fresh-training/cache
 ```
 
-Keep new outputs and checksums separate from the release. The original fits used an A100 and CPU LightGBM. These commands describe a serial entry point for fresh fits. They do not promise byte-identical results on different machines.
+**Colab or any host with /content.** If /content exists, the runner checks that /content/drive is a mount point, /content/drive/MyDrive exists and the output directory is below MyDrive. On Colab, mount Drive first. Starting from /content/analysis with the training copy at /content/fresh-training, choose new output and cache paths for this run.
+
+```text
+python -B /content/fresh-training/run.py --mode fit --out /content/drive/MyDrive/tabular-v120-new-run --cache /content/tabular-v120-cache
+```
+
+Compare the downloaded Airlines file SHA-256 against [the input digest](ROW_OUTPUTS.md) and the resulting partition identifiers against the archived records before comparing any new scores. Keep new predictions and checksums separate. The original fits used an A100 and CPU LightGBM. The staging and CPU analysis paths were checked in this revision. Full training was not repeated. Different hardware or library versions can change results.
 
 ## Sources and environments
 
@@ -56,6 +70,7 @@ python -B tools/independent_joint.py
 python -B tools/selection.py
 python -B tools/frontier.py
 python -B tools/aggregate_scores.py
+python -B tools/selection_geometry.py
 python -B tools/make_tables.py
 python -B figures/primary.py
 python -B figures/contrasts.py
@@ -70,6 +85,8 @@ The audit_session report refers to the archived training summary. The later boot
 
 [aggregate_scores.py](tools/aggregate_scores.py) reconstructs frontiers by ranking individual fits and by ranking the arithmetic means of log loss and ECE across seeds. Averaging precedes rounding to 12 decimals. It never pools predicted probabilities. Each rule compares a resampled frontier with its own original frontier. A draw qualifies under a rule only when both original metric leaders remain first. For individual fits this must hold at all three seeds. A change at any one seed is counted once per draw.
 
+* [selection_geometry.py](tools/selection_geometry.py) uses direct pairwise dominance to check all six settings. [The rank table](results/robustness/table_b2_geometry.csv) distinguishes the three shared mean-score winners and one fixed runner-up from rankings where an additional model could enter. [Matched rates](results/robustness/higgs_matched_rules.csv) count changes among the same 599 draws. [The cross-tabulation](results/robustness/higgs_count_cross_tab.csv) shows how often each number of affected seeds coincided with a change after averaging. The 1,797 seed–draw combinations are dependent.
+* [cross_grid.py](tools/cross_grid.py) uses the original probabilities and labels to compare frontiers on the same draws for each rule. The code reconstructs all 1,000 draws including all 91 eligible draws with unchanged individual frontiers under 20 bins. For those 91, it independently sums errors directly within the 20 bins. The file [mean_only_20.csv](results/robustness/mean_only_20.csv) uses draw 0 for the observed sample, then one-based resample identifiers. The seven rows are 71, 588, 611, 716, 740, 886 and 986. Draws 716 and 986 also meet the screen for all five grids. Membership lists use model index order. The columns independent_mean_eligible and independent_mean_changes in [cross_grid.csv](results/robustness/cross_grid.csv) always refer to the full set of 1,000 draws screened by mean scores alone.
 * [six_conditions.csv](results/robustness/six_conditions.csv) gives separate and joint denominators. [higgs_matched.csv](results/robustness/higgs_matched.csv) cross-tabulates the two change indicators on the same draws. [higgs_eligible.csv](results/robustness/higgs_eligible.csv) uses zero-based draw indices.
 * [switches.csv](results/robustness/switches.csv) counts ECE leader changes after recalibration, both per fit and by mean score. The new and old leaders are compared using the refitted maps on the same test draw.
 * [bin_sensitivity.py](tools/bin_sensitivity.py) checks 21 HIGGS raw predictors against stored labels, hashes and the 1,000 shared test draws. It checks each row's bin assignment against direct grouping on each grid. Signed errors from 60 fine bins are added before taking absolute values. The 15-bin calculation is checked against all 21,000 saved ECE values. Log loss stays fixed across grids.
@@ -79,7 +96,9 @@ The score-only workflow above reads the archived grid results. To regenerate tho
 
 ```sh
 python -B tools/bin_sensitivity.py row_outputs.zip
+python -B tools/cross_grid.py row_outputs.zip
 python -B tools/aggregate_scores.py
+python -B tools/selection_geometry.py
 python -B tools/make_tables.py
 ```
 

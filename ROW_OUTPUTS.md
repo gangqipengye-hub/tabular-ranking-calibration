@@ -1,6 +1,6 @@
 # Row-level outputs for Airlines and HIGGS
 
-[Replication release v1.1.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.1.0) accompanies *When Log Loss and Calibration Error Disagree on Tabular Classifiers*. The 80 archived outputs come from six combinations of task and training seed. The row-level payloads are unchanged from v1.0.0. This version updates the documentation and the manifest for the guide. Keep the release checksums outside the analysis directory. Extract only the original_npz/ subtree from this ZIP into the analysis directory if needed, so neither internal checksum manifest replaces the other.
+[Replication release v1.2.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.2.0) accompanies *When Log Loss and Calibration Error Disagree on Tabular Classifiers*. The 80 archived outputs come from six combinations of task and training seed. The row-level payloads are unchanged from v1.0.0 and v1.1.0. Use tools/cross_grid.py in the companion analysis release to replay the five binning grids, including the 20-bin example. This version updates the documentation and the manifest for the guide. Keep the release checksums outside the analysis directory. Extract only the original_npz/ subtree from this ZIP into the analysis directory if needed, so neither internal checksum manifest replaces the other.
 
 ## How the files fit together
 

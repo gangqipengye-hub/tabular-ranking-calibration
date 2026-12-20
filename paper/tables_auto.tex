@@ -282,24 +282,24 @@ Either or both & 349/599 & 266 & 67 & 16 & 0.000354 & 117 & 14 \\
 \newcommand{\AggregationRules}{%
 \begin{table}[!htbp]
 \centering
-\caption{Changes in the Pareto frontier for all six settings. Each rule starts with 1,000 shared test draws. Eligibility requires both original leaders to stay first at each seed (left) or by mean score (right). A change on the left can occur at any seed. On the right we compare frontiers after averaging scores. Each percentage uses its own eligible draws.}
+\caption{Frontier changes conditional on retaining both original leaders at every seed (left) or by mean score (right). Each rule screens 1,000 draws separately. Rank gives the log loss rank of the mean ECE leader on the original data and throughout the eligible draws. Ranks 1 and 2 leave no room for a third model.}
 \label{tab:aggregation}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.10}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
 \toprule
- & & \multicolumn{3}{c}{Individual fits} & \multicolumn{3}{c}{Mean scores} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-8}
-Task & Map & Eligible & Changed & \% & Eligible & Changed & \% \\
+ & & \multicolumn{3}{c}{Any seed} & \multicolumn{4}{c}{Mean scores} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-9}
+Task & Map & Eligible & Changed & \% & Eligible & Changed & \% & Rank \\
 \midrule
-Airlines & Raw & 699 & 0 & 0.0 & 881 & 0 & 0.0 \\
- & Temp. & 28 & 25 & 89.3 & 276 & 0 & 0.0 \\
- & Isotonic & 95 & 86 & 90.5 & 319 & 0 & 0.0 \\
+Airlines & Raw & 699 & 0 & 0.0 & 881 & 0 & 0.0 & 1 \\
+ & Temp. & 28 & 25 & 89.3 & 276 & 0 & 0.0 & 4 \\
+ & Isotonic & 95 & 86 & 90.5 & 319 & 0 & 0.0 & 1 \\
 \midrule
-HIGGS & Raw & 599 & 349 & 58.3 & 932 & 108 & 11.6 \\
- & Temp. & 68 & 0 & 0.0 & 334 & 0 & 0.0 \\
- & Isotonic & 33 & 24 & 72.7 & 389 & 0 & 0.0 \\
+HIGGS & Raw & 599 & 349 & 58.3 & 932 & 108 & 11.6 & 4 \\
+ & Temp. & 68 & 0 & 0.0 & 334 & 0 & 0.0 & 2 \\
+ & Isotonic & 33 & 24 & 72.7 & 389 & 0 & 0.0 & 1 \\
 \bottomrule
 \end{tabular*}
 \end{table}%
@@ -308,22 +308,22 @@ HIGGS & Raw & 599 & 349 & 58.3 & 932 & 108 & 11.6 \\
 \newcommand{\GridSensitivity}{%
 \begin{table}[!htbp]
 \centering
-\caption{Uncalibrated HIGGS with different equal-width grids. We count draws that preserve both leaders at all three seeds. The middle four columns give counts and percentages for each grid. The last two use the same 243 draws meeting this condition on all five grids. Changes are relative to the original frontier for that grid and seed.}
+\caption{Uncalibrated HIGGS. Each grid retains draws preserving both leaders at all seeds and by mean score. Any and All count changes at one or more seeds and at all three, respectively. Mean counts changes in the frontier of mean scores. Only counts the subset of Mean with no change at any seed. The last four columns use the same 243 draws on all grids.}
 \label{tab:grids}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.10}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrrrr@{}}
 \toprule
- & \multicolumn{4}{c}{Grid-specific draws} & \multicolumn{2}{c}{Common draws} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-7}
-Bins & Eligible & Any seed & \% & All three & Any seed & All three \\
+ & \multicolumn{5}{c}{Grid-specific draws} & \multicolumn{4}{c}{Common draws} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-10}
+Bins & Eligible & Any & All & Mean & Only & Any & All & Mean & Only \\
 \midrule
-5 & 834 & 407 & 48.8 & 9 & 157 & 3 \\
-10 & 761 & 491 & 64.5 & 18 & 188 & 4 \\
-15 & 599 & 349 & 58.3 & 16 & 157 & 6 \\
-20 & 460 & 369 & 80.2 & 12 & 196 & 7 \\
-30 & 369 & 263 & 71.3 & 19 & 180 & 14 \\
+5 & 834 & 407 & 9 & 61 & 0 & 157 & 3 & 25 & 0 \\
+10 & 761 & 491 & 18 & 94 & 0 & 188 & 4 & 38 & 0 \\
+15 & 599 & 349 & 16 & 76 & 0 & 157 & 6 & 34 & 0 \\
+20 & 460 & 369 & 12 & 113 & 7 & 196 & 7 & 67 & 2 \\
+30 & 369 & 263 & 19 & 77 & 0 & 180 & 14 & 54 & 0 \\
 \bottomrule
 \end{tabular*}
 \end{table}%

@@ -156,9 +156,10 @@ for a in extra('frontier/margins'):
     row(event_names[a['event']],a['changed']+'/'+a['eligible'],a['exactly_1'],a['exactly_2'],a['exactly_3'],f"{float(a['median_max_ECE']):.6f}",a['gt_0005'],a['gt_001'])
 end()
 # Conditional changes under two aggregation rules and five partitions.
-begin('AggregationRules',r'Changes in the Pareto frontier for all six settings. Each rule starts with 1,000 shared test draws. Eligibility requires both original leaders to stay first at each seed (left) or by mean score (right). A change on the left can occur at any seed. On the right we compare frontiers after averaging scores. Each percentage uses its own eligible draws.','aggregation','llrrrrrr','footnotesize')
-emit(r' & & \multicolumn{3}{c}{Individual fits} & \multicolumn{3}{c}{Mean scores} \\',r'\cmidrule(lr){3-5}\cmidrule(lr){6-8}')
-row('Task','Map',*(['Eligible','Changed',r'\%']*2))
+begin('AggregationRules',r'Frontier changes conditional on retaining both original leaders at every seed (left) or by mean score (right). Each rule screens 1,000 draws separately. Rank gives the log loss rank of the mean ECE leader on the original data and throughout the eligible draws. Ranks 1 and 2 leave no room for a third model.','aggregation','llrrrrrrr','footnotesize')
+emit(r' & & \multicolumn{3}{c}{Any seed} & \multicolumn{4}{c}{Mean scores} \\',r'\cmidrule(lr){3-5}\cmidrule(lr){6-9}')
+row('Task','Map','Eligible','Changed',r'\%','Eligible','Changed',r'\%','Rank')
+ranks={(a['dataset'],a['condition']):a for a in extra('robustness/table_b2_geometry') if a['rule']=='mean'}
 for a in extra('robustness/six_conditions'):
     if a['method']=='raw':emit(r'\midrule')
     block=[]
@@ -166,18 +167,25 @@ for a in extra('robustness/six_conditions'):
         elig=int(a[prefix+'eligible'])
         hit=int(a[prefix+'changed'])
         block.extend([elig,hit,format(100*hit/elig,'.1f')])
-    row(labels[a['task']] if a['method']=='raw' else '',labels[a['method']],*block)
+    b=ranks[a['task'],a['method']]
+    assert (int(b['eligible']),int(b['any_change']))==(elig,hit)
+    assert b['ECE_leader_loss_rank']==b['min_rank_in_retained']==b['max_rank_in_retained']
+    row(labels[a['task']] if a['method']=='raw' else '',labels[a['method']],*block,b['ECE_leader_loss_rank'])
 end()
-begin('GridSensitivity',r'Uncalibrated HIGGS with different equal-width grids. We count draws that preserve both leaders at all three seeds. The middle four columns give counts and percentages for each grid. The last two use the same 243 draws meeting this condition on all five grids. Changes are relative to the original frontier for that grid and seed.','grids','rrrrrrr','footnotesize')
-emit(r' & \multicolumn{4}{c}{Grid-specific draws} & \multicolumn{2}{c}{Common draws} \\',r'\cmidrule(lr){2-5}\cmidrule(lr){6-7}')
-row('Bins','Eligible','Any seed',r'\%','All three','Any seed','All three')
+begin('GridSensitivity',r'Uncalibrated HIGGS. Each grid retains draws preserving both leaders at all seeds and by mean score. Any and All count changes at one or more seeds and at all three, respectively. Mean counts changes in the frontier of mean scores. Only counts the subset of Mean with no change at any seed. The last four columns use the same 243 draws on all grids.','grids','rrrrrrrrrr','footnotesize')
+emit(r' & \multicolumn{5}{c}{Grid-specific draws} & \multicolumn{4}{c}{Common draws} \\',r'\cmidrule(lr){2-6}\cmidrule(lr){7-10}')
+row('Bins','Eligible','Any','All','Mean','Only','Any','All','Mean','Only')
 emit(r'\midrule')
+cross={(int(x['bins']),x['selection']):x for x in extra('robustness/cross_grid')}
 common={int(a['width']):a for a in extra('robustness/bins_common')}
 for a in extra('robustness/bins'):
     k=int(a['width_bins'])
     b=common[k]
-    assert int(b['common_eligible'])==243
-    row(k,a['eligible'],a['any_change'],format(float(a['rate_pct']),'.1f'),a['all_change'],b['any_change'],b['all_seeds'])
+    x=cross[k,'matched_per_grid']
+    y=cross[k,'matched_all_grids']
+    assert x['eligible']==a['eligible'] and y['eligible']==b['common_eligible']=='243'
+    assert x['any_fit']==a['any_change'] and y['any_fit']==b['any_change']
+    row(k,x['eligible'],x['any_fit'],a['all_change'],x['mean_changed'],x['mean_only'],y['any_fit'],b['all_seeds'],y['mean_changed'],y['mean_only'])
 end()
 (base/'paper').mkdir(exist_ok=True)
 (base/'paper/tables_auto.tex').write_text('\n'.join(out)+'\n',encoding='utf8',newline='\n')

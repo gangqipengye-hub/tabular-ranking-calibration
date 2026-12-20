@@ -1,0 +1,13 @@
+dataset,condition,rule,eligible,any_change,changes_by_fit,loss_winner,ECE_winner,ECE_leader_loss_rank,min_rank_in_retained,max_rank_in_retained,frontier_forced_by_top_two_in_all_fits,fixed_loss_order_all_draws
+airlines,raw,seedwise,699,0,0|0|0,GPR-Net|GPR-Net|GPR-Net,GPR-Net|GPR-Net|GPR-Net,1|1|1,1|1|1,1|1|1,True,False
+airlines,raw,mean,881,0,0,GPR-Net,GPR-Net,1,1,1,True,True
+airlines,temperature,seedwise,28,25,7|0|22,GPR-Net|GPR-Net|GPR-Net,TabularResNet|PLRResNet|TabularMLP,6|4|7,6|4|7,6|4|7,False,False
+airlines,temperature,mean,276,0,0,GPR-Net,PLRResNet,4,4,4,False,False
+airlines,isotonic,seedwise,95,86,49|79|30,GPR-Net|GPR-Net|GPR-Net,CatBoost|TabularMLP|TabularMLP,5|7|7,4|7|7,5|7|7,False,False
+airlines,isotonic,mean,319,0,0,GPR-Net,GPR-Net,1,1,1,True,False
+higgs,raw,seedwise,599,349,91|300|57,TabularResNet|TabularResNet|TabularResNet,GPR-Net|GPR-Net|GPR-Net,4|4|4,4|4|4,4|4|4,False,True
+higgs,raw,mean,932,108,108,TabularResNet,GPR-Net,4,4,4,False,True
+higgs,temperature,seedwise,68,0,0|0|0,TabularResNet|TabularResNet|TabularResNet,TabularResNet|TabularResNet|PLRResNet,1|1|2,1|1|2,1|1|2,True,True
+higgs,temperature,mean,334,0,0,TabularResNet,PLRResNet,2,2,2,True,True
+higgs,isotonic,seedwise,33,24,0|1|24,TabularResNet|TabularResNet|TabularResNet,TabularResNet|TabularMLP|LightGBM,1|3|7,1|3|7,1|3|7,False,False
+higgs,isotonic,mean,389,0,0,TabularResNet,TabularResNet,1,1,1,True,True

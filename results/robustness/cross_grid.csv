@@ -1,0 +1,11 @@
+bins,selection,eligible,fit42,fit102,fit202,any_fit,mean_changed,mean_only,single_fit_pct,union_pct,mean_pct,independent_mean_eligible,independent_mean_changes
+5,matched_per_grid,834,43,402,20,407,61,0,18.59,48.8,7.31,977,68
+5,matched_all_grids,243,22,155,6,157,25,0,25.1,64.61,10.29,977,68
+10,matched_per_grid,761,82,471,39,491,94,0,25.93,64.52,12.35,958,111
+10,matched_all_grids,243,31,182,16,188,38,0,31.41,77.37,15.64,958,111
+15,matched_per_grid,599,91,300,57,349,76,0,24.93,58.26,12.69,932,108
+15,matched_all_grids,243,36,139,28,157,34,0,27.85,64.61,13.99,932,108
+20,matched_per_grid,460,102,335,59,369,113,7,35.94,80.22,24.57,894,192
+20,matched_all_grids,243,59,169,42,196,67,2,37.04,80.66,27.57,894,192
+30,matched_per_grid,369,87,220,66,263,77,0,33.69,71.27,20.87,817,132
+30,matched_all_grids,243,58,157,41,180,54,0,35.12,74.07,22.22,817,132
