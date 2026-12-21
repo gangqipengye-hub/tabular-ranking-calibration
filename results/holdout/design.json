@@ -1,0 +1,99 @@
+{
+  "protocol_sha256": "5610b50982e108bf315047c59a36693ccf2c5a13d506ab31ae999a1b498f9ea8",
+  "row_archive_sha256": "24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1",
+  "numpy": "2.3.5",
+  "generator": "PCG64",
+  "shape": [
+    2,
+    1000,
+    2,
+    3,
+    21,
+    3
+  ],
+  "axes": [
+    "design",
+    "split",
+    "side",
+    "training_seed",
+    "candidate",
+    "metric"
+  ],
+  "designs": [
+    "halves",
+    "pools"
+  ],
+  "sides": [
+    "A",
+    "B"
+  ],
+  "seeds": [
+    42,
+    102,
+    202
+  ],
+  "candidates": [
+    "XGBoost/raw",
+    "LightGBM/raw",
+    "CatBoost/raw",
+    "TabularMLP/raw",
+    "TabularResNet/raw",
+    "PLRResNet/raw",
+    "GPR-Net/raw",
+    "XGBoost/temperature",
+    "LightGBM/temperature",
+    "CatBoost/temperature",
+    "TabularMLP/temperature",
+    "TabularResNet/temperature",
+    "PLRResNet/temperature",
+    "GPR-Net/temperature",
+    "XGBoost/isotonic",
+    "LightGBM/isotonic",
+    "CatBoost/isotonic",
+    "TabularMLP/isotonic",
+    "TabularResNet/isotonic",
+    "PLRResNet/isotonic",
+    "GPR-Net/isotonic"
+  ],
+  "metrics": [
+    "logloss",
+    "ece15",
+    "ece20"
+  ],
+  "tasks": {
+    "airlines": {
+      "seed": 191201,
+      "pool_a_seed": 191211,
+      "pool_b_seed": 191221,
+      "test_id_sha256": "6f524cd4c37c69f183845053245afb8e212976d7f20e958f5fa4e5b538af8dce",
+      "test_label_sha256": "f8469d61eb30ad6ec1a165795f2eb3209f02aab08fe2111528b7f384a9cb0871",
+      "masks": {
+        "halves": {
+          "rows_per_role": 250000,
+          "mask_sha256": "966302374f651b5241e5001b4a1626cb4fa367b0d487dc8a15eb518d4762191e"
+        },
+        "pools": {
+          "rows_per_role": 200000,
+          "mask_sha256": "ca895eb822604260a641fcc117fc4faea4fcecf1bb106953064af9a5d4499336"
+        }
+      }
+    },
+    "higgs": {
+      "seed": 191202,
+      "pool_a_seed": 191212,
+      "pool_b_seed": 191222,
+      "test_id_sha256": "7a703d10eedc8b8d10a84c7dd40ef7f1a058acfbe4bc5dae10a6d2400f85e598",
+      "test_label_sha256": "e7b09c27b8d6f1a7d9ee68d1b248a0c856e9673d3d2afaf022dcd44310879604",
+      "masks": {
+        "halves": {
+          "rows_per_role": 250000,
+          "mask_sha256": "48e9dea68cff956cb0f5e0b403f5400261787fce7f90765cde422eab16a02504"
+        },
+        "pools": {
+          "rows_per_role": 200000,
+          "mask_sha256": "7d177b35e148d82ad43cbbb3a55b64a8c444e7bf40681a428ae286ccab0de1c9"
+        }
+      }
+    }
+  }
+}

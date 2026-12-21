@@ -249,5 +249,44 @@ for j,v in enumerate(policies):
         '---' if v['candidates']=='7' else v['calibration'].capitalize(),
         *(fmt(v[x]) for x in ('same_pipeline','changed_map_only','changed_classifier')))
 end()
+
+# Evaluate both policies on the same held-out rows in each matched split.
+with (base/'results/holdout/policies.csv').open(encoding='utf8') as f:
+    hold={(r['task'],r['design'],int(r['bins']),int(r['candidates'])):r for r in csv.DictReader(f)}
+assert len(hold)==24
+def losses(t):
+    return [f"{float(t[k]):.6f}" for k in ('evaluation_loss','loss_only_loss_matched','delta_loss')]
+def heading(left):
+    row(*left,r'\multicolumn{3}{c}{Mean log loss}',r'\multicolumn{2}{c}{Passes}')
+    emit(r'\cmidrule(lr){4-6}\cmidrule(l){7-8}')
+begin('HoldoutResults',
+      r'Post hoc internal validation on disjoint test halves at $c=0.004$.|Both rules select on 250,000 rows and are evaluated on the other 250,000. Constrained (C) minimizes loss subject to the ECE limit. Loss only (L) ignores it. The difference is C minus L, computed before rounding. Passes are percentages of the 1,000 splits. Seven options are raw, and 21 include temperature scaling and isotonic regression.',
+      'holdout','lrrrrrrr','footnotesize')
+heading(['','',''])
+row('Task','Bins','Options','C','L','Difference',r'C (\%)',r'L (\%)')
+for task in ['higgs','airlines']:
+    for n in (7,21):
+        emit(r'\midrule')
+        for k in (15,20):
+            t=hold[task,'halves',k,n]
+            assert int(t['selected'])==1000
+            row(labels[task] if n==7 and k==15 else '', k,n if k==15 else '',*losses(t),
+                *(f"{int(t[x])/10:.1f}" for x in ('passed','loss_only_pass_matched')))
+end()
+
+begin('FixedRoles',
+      r'HIGGS with permanent selection and evaluation pools at $c=0.004$.|Each pair uses 200,000 rows per side. The column $m$ counts eligible selections out of 1,000 attempts. Losses and numbers of passes for constrained (C) and loss-only (L) selection use these same $m$ pairs. The arrow points from the selection pool to the evaluation pool.',
+      'fixedroles','lrrrrrrr','footnotesize')
+row('','','','',r'\multicolumn{2}{c}{Mean log loss}',r'\multicolumn{2}{c}{Passes}')
+emit(r'\cmidrule(lr){5-6}\cmidrule(l){7-8}')
+row('Pools','Bins','Options','$m$','C','L','C','L')
+for tag,title in [('A_to_B',r'$A\to B$'),('B_to_A',r'$B\to A$')]:
+    emit(r'\midrule')
+    for n in (7,21):
+        for k in (15,20):
+            t=hold['higgs',tag,k,n]
+            row(title if n==7 and k==15 else '',k,n if k==15 else '',fmt(t['selected']),*losses(t)[:2],fmt(t['passed']),fmt(t['loss_only_pass_matched']))
+end()
+
 (base/'paper').mkdir(exist_ok=True)
 (base/'paper/tables_auto.tex').write_text('\n'.join(out)+'\n',encoding='utf8',newline='\n')

@@ -1,6 +1,6 @@
 # Choosing Tabular Classifiers Under a Calibration Error Limit
 
-[Release v1.5.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.5.0) · [Paired decisions](../results/selection_costs/paired_choices.csv) · [Costs](../results/selection_costs/frontier_costs.csv) · [Fixed and refitted maps](../results/selection_costs/policies.csv) · [Observed scores](../evidence/BINARY_V1/scores.csv)
+[Release v1.6.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.6.0) · [Post hoc internal validation](../results/holdout/policies.csv) · [Paired decisions](../results/selection_costs/paired_choices.csv) · [Costs](../results/selection_costs/frontier_costs.csv) · [Fixed and refitted maps](../results/selection_costs/policies.csv) · [Observed scores](../evidence/BINARY_V1/scores.csv)
 
 ## Which classifier meets the limit at the lowest loss?
 
@@ -20,7 +20,54 @@ Among uncalibrated HIGGS classifiers, **15 and 20 equal-width bins give differen
 * **Changing the candidate set.** Among 21 HIGGS candidates (raw, temperature-scaled and isotonic outputs of each classifier), temperature-scaled TabularResNet is selected in all 1,000 draws on both grids with fixed maps. Refit both maps on shared calibration resamples and it is selected 999 times with 15 bins and 998 times with 20 bins. [Two draws](../results/selection_costs/refit_exceptions.csv) account for the 20-bin exceptions. Draw 105 selects raw TabularResNet. Draw 819 selects raw PLRResNet.
 * **Changing the output or the classifier.** [Per-draw choices](../results/selection_costs/choices.csv) give the mean-score decision and each seed separately. With fixed maps and 20 bins the three individual HIGGS decisions change in 7, 2 and 6 draws. On Airlines with 15 bins all changes among 21 candidates concern the output of GPR-Net (433 fixed and 630 refitted). Seven raw candidates alone give no switches on Airlines.
 
-## Fast CPU replay of the selection results
+## What happens on rows withheld from selection?
+
+**Post hoc internal validation.** The limit of 0.004 was set after the original test scores were known. Each of 1,000 permutations per task divides 500,000 original test rows equally into selection and evaluation halves. On the first half choose the candidate with minimum mean log loss subject to the ECE limit. Also choose by loss alone from the same candidates. Score those choices on the second half. Keep all predictions and calibration maps fixed, and average metrics over the three fits. No fallback if the constrained rule has no eligible candidate.
+
+| Task | Candidates | Bins | Mean loss, constrained | Mean loss, loss only | Passes, constrained | Passes, loss only |
+|---|---:|---:|---:|---:|---:|---:|
+| HIGGS | 7 raw | 15 | 0.447938 | 0.447059 | 669 | 684 |
+| HIGGS | 7 raw | 20 | 0.449301 | 0.447059 | 566 | 550 |
+| HIGGS | 21 | 15 | 0.447003 | 0.447003 | 1,000 | 1,000 |
+| HIGGS | 21 | 20 | 0.447006 | 0.447003 | 1,000 | 1,000 |
+| Airlines | 7 raw | 15 or 20 | 0.408253 | 0.408253 | 1,000 | 1,000 |
+| Airlines | 21 | 15 or 20 | 0.408253 | 0.408253 | 1,000 | 1,000 |
+
+Each row reports evaluation outcomes on 1,000 matched splits per grid. Differences are calculated before rounding to six decimals. With 20 bins on raw HIGGS outputs, 65 switches turned a failure into a pass and 49 went the other way. The extra log loss averaged 0.002243 over all splits. With 15 bins the corresponding counts were 2 and 17 and the extra loss was 0.000879. The 20-bin result changed direction at other limits. See [Figure 2](../figures/fig2_holdout.pdf), [the 41 limits](../results/holdout/limits.csv) and [all policies](../results/holdout/policies.csv).
+
+Selection and evaluation are disjoint within a split. Across splits rows recur, and the two halves have complementary signed bin errors. These frequencies describe the recorded fits and rows. The datasets and cutoff were already examined, so this is internal evidence only. The [protocol](../HOLDOUT_PROTOCOL.md) includes a second design using fixed pools and 200,000 observations per side. No row changes roles within a direction. For raw HIGGS with 20 bins, A to B gave 721 passes among 996 choices and 1,000 attempts. Loss alone gave 253 on the same 996 pairs, 254 overall. B to A gave 734 versus 273 on 1,000 pairs. Changing the pools also changes evaluation size and case mix. Do not pool these contrasts.
+
+A later [original-partition check](../RAW_CHECK.md) uses the 250,000 original calibration rows to choose only among raw outputs and all 500,000 test rows for evaluation. The raw classifiers did not use calibration outcomes for training or stopping. Calibrated candidates are excluded because their maps used these outcomes. This yields [one decision per task and grid](../results/holdout/raw_partition.csv), without a repeated-split pass rate.
+
+### Reproduce the validation
+
+The following commands run from a working copy of the release with the CPU dependencies listed below. The first three use the release files and NumPy. Skip directly to the [split records](../results/holdout/selections.csv) to inspect individual decisions.
+
+```text
+python -B tools/holdout.py
+python -B tools/raw_partition.py
+python -B tools/check_choices.py
+python -B tools/make_tables.py
+python -B figures/holdout.py
+```
+
+To reconstruct the inputs from the unchanged [v1.2.0 original outputs](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip), keep the intact ZIP in the parent directory. Run these commands first in a separate copy. Use Python 3.11 or newer, NumPy, SciPy and a C++17 g++ compiler on PATH. The scoring routine uses a 500 MB assignment array plus work buffers. Lower the worker count for less memory use. No training or GPU is needed.
+
+```text
+python -B tools/replay_holdout.py ../row_outputs.zip --workers 3
+python -B tools/check_holdout.py ../row_outputs.zip
+python -B tools/raw_partition.py ../row_outputs.zip
+```
+
+The replay verifies the ZIP, individual NPZ inputs and partitions, and regenerates two score arrays and [design metadata](../results/holdout/design.json). The second command independently checks 4,000 masks and recalculates 2,520 score triples from explicit row slices. The last one recomputes the [84 original-partition score triples](../results/holdout/raw_partition_scores.csv) from calibration logits and test probabilities. Then run the five commands above. Small platform-dependent floating-point differences are possible. Keep all rows in stored order.
+
+### File conventions
+
+* Under [results/holdout](../results/holdout), each `*_scores.npy` array has axes design (halves, fixed pools), split (1,000), side (A, B), training seed (42, 102, 202), candidate (21) and metric (natural-log loss, 15-bin ECE, 20-bin ECE). Candidate order is given in design.json. For halves A selects and B evaluates. For fixed pools use both directions separately. The fixed pools are halves of [split 1](../results/holdout/first_split.csv).
+* In selections.csv, `s` means selection and `e` evaluation (V in the article). A `base` suffix denotes the loss-only comparison. A missing decision is recorded as `none` with blank scores. In policies.csv, `pass_given_selected` divides by the number of eligible selections and `pass_per_attempt` divides by all attempts. Paired differences are constrained minus loss only. The [choice counts](../results/holdout/choice_counts.csv) include missing decisions. The [fit-specific checks](../results/holdout/per_fit_checks.csv) evaluate the same mean-selected candidate separately at each seed.
+* [Grid comparisons](../results/holdout/grid_comparisons.csv) take 20 bins first and 15 second, then evaluate both choices on each grid. [Candidate set comparisons](../results/holdout/candidate_sets.csv) take 21 first and seven second on the indicated grid. Both use the intersection of feasible splits. The [independent audit](../tools/check_choices.py) sorts by selection loss and checks the first eligible candidate, matched scores, counts and denominators against the CSVs for all 344,000 constrained decisions.
+
+## Fast CPU replay of the bootstrap results
 
 From the release root, run `python -B tools/decision_costs.py`, `python -B tools/make_tables.py` and `python -B figures/choice.py` with the CPU packages below. The first command rebuilds all ten CSVs in [results/selection_costs](../results/selection_costs) from score arrays. The next two regenerate the manuscript table macros and [Figure 1](../figures/fig1_choice.pdf). Copies of the other input tables are included in the release. To rebuild all intermediate tables and figures, use the longer command list below.
 
@@ -28,11 +75,11 @@ In `results/choices`, `higgs_ece20.npy` holds fixed-map scores and `higgs_refit_
 
 ## Choose your starting point
 
-**CPU analysis.** Clone this repository at tag `v1.5.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.5.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 original score arrays plus the two HIGGS 20-bin ECE arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
+**CPU analysis.** Clone this repository at tag `v1.6.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.6.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 original score arrays, two HIGGS 20-bin ECE arrays and two internal validation arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
 
-**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. This is the unchanged v1.2.0 asset, SHA-256 `24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1`. The v1.5.0 release lists both ZIP hashes in one checksum file. The raw feature matrices and trained weights are excluded.
+**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. This is the unchanged v1.2.0 asset, SHA-256 `24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1`. The v1.6.0 release lists both ZIP hashes in one checksum file. The raw feature matrices and trained weights are excluded.
 
-1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.5.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
+1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.6.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
 2. Use a separate analysis directory. Each ZIP also contains its own file called `SHA256SUMS.txt`. Keep all three manifests separate. From the analysis root, verify the analysis contents before regeneration. Run `python -B tools/package_rows.py --verify row_outputs.zip` after placing the intact row ZIP there.
 3. For the original from-row replay, extract **only** the `original_npz/` subtree of the row archive into that directory. Keep the intact ZIP for the edge and binning checks. See [the row-level guide](../ROW_OUTPUTS.md). Use copies because the analysis commands regenerate derived files.
 
@@ -92,11 +139,15 @@ python -B tools/selection_geometry.py
 python -B tools/decision_checks.py
 python -B tools/choice_stability.py
 python -B tools/decision_costs.py
+python -B tools/holdout.py
+python -B tools/raw_partition.py
+python -B tools/check_choices.py
 python -B tools/make_tables.py
 python -B figures/primary.py
 python -B figures/contrasts.py
 python -B figures/selection.py
 python -B figures/choice.py
+python -B figures/holdout.py
 ```
 
 The independent check recomputes paired counts from 126 score arrays and writes its audit to qa/independent_joint.json. It also compares the accelerated scores with 46 reference calculations. A check of equal counts with different memberships uses the number in the same column of joint_contrasts.csv minus the number of unchanged sets (1,000 minus changed_sets). Identical sets necessarily have the same size.
@@ -110,7 +161,7 @@ The audit_session report refers to the archived training summary. The later boot
 * [15-bin entries](../results/decisions/raw15_summary.csv) and [per-entry results](../results/decisions/raw15_entry_diagnostics.csv) distinguish 223 draws from 271 individual entries of TabularMLP. A positive linear weight could make it optimal in seven entries in five draws. With mean scores, one of 48 entries met this criterion. [Leader screens](../results/decisions/higgs_seed_screens.csv) show how the denominators change when conditioning on just one fit.
 * [20-bin bounds](../results/decisions/mean_only20_linear_bounds.csv) use the original scores (row 0) and the seven mean-only entries. No positive weight on ECE alongside unit weight on log loss selected TabularMLP in these seven draws. Minimizing mean loss under a post hoc mean ECE cap of 0.004 selected TabularMLP in draws 588, 716 and 986. We chose the cap to illustrate a decision after inspecting the scores.
 * [21 candidates](../results/decisions/pipelines_review.csv) and [398 eligible mean-score draws](../results/decisions/pipelines_draws.csv) allow raw, temperature-scaled and isotonic versions to compete. On Airlines, 114 of 119 eligible draws changed the frontier, including 109 changes to calibration options alone. All eight changes in 279 eligible HIGGS draws involved calibration options alone. Eligibility depends on the expanded candidate set.
-* [Figure 3a observations](../results/decisions/figure3a_cases.csv), [pair identities](../results/decisions/pair_units.csv) and [descriptive correlations](../results/decisions/pair_correlations.csv) distinguish 37 cases from 16 unordered pairs. The 30 Airlines and seven HIGGS cases share models and test rows. [Within-seed counts](../results/joint_direction.csv) and [shared-draw counts and gaps](../results/selection/direction.csv) include the illustrative cases in Table 8.
+* [Figure 3a observations](../results/decisions/figure3a_cases.csv), [pair identities](../results/decisions/pair_units.csv) and [descriptive correlations](../results/decisions/pair_correlations.csv) distinguish 37 cases from 16 unordered pairs. The 30 Airlines and seven HIGGS cases share models and test rows. [Within-seed counts](../results/joint_direction.csv) and [shared-draw counts and gaps](../results/selection/direction.csv) include the illustrative cases in Table 9.
 
 ### Replaying the decision rule
 
@@ -126,7 +177,7 @@ The audit_session report refers to the archived training summary. The later boot
 
 Figure 3a uses common scales across tasks and labels overlapping full-retention cases. Figure 6a gives signed errors for bins 10 through 15. A dash marks an empty bin.
 
-The three circles per entry in Figure 2 give the individual seed outcomes in the order 42, 102 and 202. The extra counts in Figure 5 enumerate points with lower ECE and higher log loss. Both are derived from the original observations. The plotting code uses the STIXGeneral face bundled with Matplotlib and a common style in figures/plot_style.py. The visual checks drew on the scientific-visualization workflow in [Kassis et al. (2026), Scientific Agent Skills](https://arxiv.org/abs/2609.00065).
+The three circles per entry in the [supplementary pair plot](../figures/supplement_pairs.pdf) give the individual seed outcomes in the order 42, 102 and 202. The extra counts in Figure 5 enumerate points with lower ECE and higher log loss. Both are derived from the original observations. The plotting code uses the STIXGeneral face bundled with Matplotlib and a common style in figures/plot_style.py. The visual checks drew on the scientific-visualization workflow in [Kassis et al. (2026), Scientific Agent Skills](https://arxiv.org/abs/2609.00065).
 
 ## Reproduce the aggregation and binning checks
 
@@ -151,8 +202,12 @@ python -B tools/choice_stability.py --rows row_outputs.zip
 python -B tools/replay_refit20.py row_outputs.zip --workers 3
 python -B tools/check_refit_examples.py row_outputs.zip
 python -B tools/decision_costs.py
+python -B tools/holdout.py
+python -B tools/raw_partition.py
+python -B tools/check_choices.py
 python -B tools/make_tables.py
 python -B figures/choice.py
+python -B figures/holdout.py
 ```
 
 For a separate check from the original probabilities, run `python -B tools/check_fixed_decisions.py row_outputs.zip --workers 3`. This optional command uses NumPy and Numba (tested with 0.62.1). It checks the split indices, recomputes 126,126 fixed-map evaluations and compares all mean-score frontiers and choices at 0.004 for 7 and 21 candidates. See [per-candidate maximum discrepancies](../results/fixed_replay.csv).

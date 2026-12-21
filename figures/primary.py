@@ -187,7 +187,7 @@ def pair_plot(reports):
             n = sum(k >= (3 if j==0 else 1) for k in vals)
             label(ax, x-3, y, str(n), 10.4, "bold" if not j else "normal", "center")
     line(ax, 2, last+49, WIDTH-2, last+49, INK, .8)
-    save(fig,"fig2_pairs")
+    save(fig,"supplement_pairs")
 
 
 @mpl.rc_context(STYLE)

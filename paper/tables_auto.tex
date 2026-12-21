@@ -447,3 +447,65 @@ Airlines & 15 & 7 & --- & 1,000 & 0 & 0 \\
 \end{table}%
 }
 
+\newcommand{\HoldoutResults}{%
+\begin{table}[!htbp]
+\centering
+\caption{Post hoc internal validation on disjoint test halves at $c=0.004$.}
+\label{tab:holdout}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+ &  &  & \multicolumn{3}{c}{Mean log loss} & \multicolumn{2}{c}{Passes} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-8}
+Task & Bins & Options & C & L & Difference & C (\%) & L (\%) \\
+\midrule
+HIGGS & 15 & 7 & 0.447938 & 0.447059 & 0.000879 & 66.9 & 68.4 \\
+ & 20 &  & 0.449301 & 0.447059 & 0.002243 & 56.6 & 55.0 \\
+\midrule
+ & 15 & 21 & 0.447003 & 0.447003 & 0.000000 & 100.0 & 100.0 \\
+ & 20 &  & 0.447006 & 0.447003 & 0.000003 & 100.0 & 100.0 \\
+\midrule
+Airlines & 15 & 7 & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 \\
+ & 20 &  & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 \\
+\midrule
+ & 15 & 21 & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 \\
+ & 20 &  & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize Both rules select on 250,000 rows and are evaluated on the other 250,000. Constrained (C) minimizes loss subject to the ECE limit. Loss only (L) ignores it. The difference is C minus L, computed before rounding. Passes are percentages of the 1,000 splits. Seven options are raw, and 21 include temperature scaling and isotonic regression.\par
+\end{table}%
+}
+
+\newcommand{\FixedRoles}{%
+\begin{table}[!htbp]
+\centering
+\caption{HIGGS with permanent selection and evaluation pools at $c=0.004$.}
+\label{tab:fixedroles}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+ &  &  &  & \multicolumn{2}{c}{Mean log loss} & \multicolumn{2}{c}{Passes} \\
+\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Pools & Bins & Options & $m$ & C & L & C & L \\
+\midrule
+$A\to B$ & 15 & 7 & 1,000 & 0.448696 & 0.447203 & 939 & 854 \\
+ & 20 &  & 996 & 0.450142 & 0.447202 & 721 & 253 \\
+ & 15 & 21 & 1,000 & 0.447150 & 0.447149 & 1,000 & 1,000 \\
+ & 20 &  & 1,000 & 0.447155 & 0.447149 & 1,000 & 1,000 \\
+\midrule
+$B\to A$ & 15 & 7 & 1,000 & 0.447280 & 0.446944 & 479 & 390 \\
+ & 20 &  & 1,000 & 0.449834 & 0.446944 & 734 & 273 \\
+ & 15 & 21 & 1,000 & 0.446886 & 0.446886 & 998 & 998 \\
+ & 20 &  & 1,000 & 0.446886 & 0.446886 & 997 & 997 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize Each pair uses 200,000 rows per side. The column $m$ counts eligible selections out of 1,000 attempts. Losses and numbers of passes for constrained (C) and loss-only (L) selection use these same $m$ pairs. The arrow points from the selection pool to the evaluation pool.\par
+\end{table}%
+}
+
