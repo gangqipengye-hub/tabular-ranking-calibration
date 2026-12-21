@@ -1,0 +1,17 @@
+task,direction,selection_bins,evaluation_bins,valid,passed
+higgs,forward,15,15,1000,669
+higgs,forward,20,15,1000,666
+higgs,forward,15,20,1000,548
+higgs,forward,20,20,1000,566
+higgs,reverse,15,15,1000,689
+higgs,reverse,20,15,1000,691
+higgs,reverse,15,20,1000,533
+higgs,reverse,20,20,1000,561
+airlines,forward,15,15,1000,1000
+airlines,forward,20,15,1000,1000
+airlines,forward,15,20,1000,1000
+airlines,forward,20,20,1000,1000
+airlines,reverse,15,15,1000,1000
+airlines,reverse,20,15,1000,1000
+airlines,reverse,15,20,1000,1000
+airlines,reverse,20,20,1000,1000

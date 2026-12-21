@@ -1,4 +1,4 @@
-"""Rebuild Figs. 4-6 from the audited CPU reports and the loss clipping table."""
+"""Rebuild Figs. A.1-A.3 from the audited CPU reports and the loss clipping table."""
 import csv,json,argparse
 from pathlib import Path
 import matplotlib
@@ -60,7 +60,7 @@ def prior():
                 ax.vlines([lo,hi],y-.13,y+.13,lw=.8,color=colors[j])
                 ax.plot(mid,y,**marker(j,5.6))
     fig.text(.604,.026,'ECE difference  ×  1,000  (GPR-Net minus prior)',ha='center',fontsize=10.6)
-    save(fig,'fig4_prior')
+    save(fig,'figA1_prior')
 
 
 @matplotlib.rc_context(STYLE)
@@ -98,7 +98,7 @@ def changes():
     axs[0].set_ylabel('Change in ECE  ×  1,000',fontsize=10.6)
     fig.text(.555,.031,'Change in log loss  ×  1,000',ha='center',fontsize=10.6)
     legend(fig,[1,2],.90)
-    save(fig,'fig5_score_changes')
+    save(fig,'figA2_score_changes')
 
 
 @matplotlib.rc_context(STYLE)
@@ -153,5 +153,5 @@ def counts():
             a.text(x-.032,.858-.067*(i-9),value,ha="right",va="center",
                    transform=a.transAxes,fontsize=9.3)
     a.plot([.32,1],[.903,.903],lw=.52,color=GRAY,transform=a.transAxes)
-    save(fig,'fig6_cancellation')
+    save(fig,'figA3_cancellation')
 if __name__=='__main__':prior();changes();counts()

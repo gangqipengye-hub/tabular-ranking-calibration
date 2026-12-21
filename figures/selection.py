@@ -191,7 +191,7 @@ def make():
         text(345, y, f"{n} / {total}", 10.2, align="right")
         text(404, y, f"{n/total:.1%}", 10.2, align="right")
     line([212,405], [472,472], width=.6)
-    fig.savefig(HERE/"fig3_selection.pdf", metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(HERE/"supplement_rankings.pdf", metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
 
 

@@ -46,6 +46,15 @@ def series():
 @mpl.rc_context(STYLE)
 def main():
     data = list(series())
+    with (HERE.parent / "results/validation/policies.csv").open(
+        encoding="utf8"
+    ) as stream:
+        values = {
+            r["grid"]: r
+            for r in csv.DictReader(stream)
+            if (r["task"], r["pool"], r["direction"], r["fit"])
+            == ("higgs", "raw", "forward", "mean")
+        }
     fig = plt.figure(figsize=(W / 72, H / 72))
     axes = [fig.add_axes([x / W, 37 / H, 160 / W, 108 / H]) for x in (26, 236)]
     leg = []
@@ -87,6 +96,26 @@ def main():
                 mew=0.78,
                 mfc=PAPER if j else color,
                 label=lab,
+            )
+            row = values[("20", "15")[j]]
+            se = float(row["mcse_pp"]) if i else 1000 * float(row["mcse_loss"])
+            assert (
+                abs(
+                    y[20]
+                    - (float(row["delta_pp"]) if i else 1000 * float(row["delta_loss"]))
+                )
+                < 1e-8
+            )
+            ax.errorbar(
+                x[20],
+                y[20],
+                yerr=se,
+                fmt="none",
+                color=color,
+                capsize=3.25,
+                elinewidth=1.1,
+                capthick=1.05,
+                zorder=1.9,
             )
             if not i:
                 leg.append(artist)

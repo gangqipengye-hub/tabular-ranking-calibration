@@ -39,130 +39,6 @@ Tree prior & 0.839397 & 0.491865\,(0.000090) & 0.163342 & 0.012352\,(0.000070) \
 \end{table}%
 }
 
-\newcommand{\Reversals}{%
-\begin{table}[!htbp]
-\centering
-\caption{Pairwise reversals between log loss and ECE by training seed.}
-\label{tab:reversals}
-\vspace{5pt}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrcc@{}}
-\toprule
- &  & \multicolumn{3}{c}{By seed ($D$)} & \multicolumn{2}{c}{Distinct pairs} & \multicolumn{2}{c}{Pooled comparisons} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
-Task & Map & 42 & 102 & 202 & Common & Any & Interval & Rev./eligible \\
-\midrule
-Airlines & Raw & 13 & 13 & 13 & 12 & 14 & 21/39 & 22/38 \\
- & Temp. & 14 & 13 & 16 & 12 & 16 & 27/43 & 25/38 \\
- & Isotonic & 12 & 11 & 9 & 6 & 15 & 2/32 & 3/5 \\
-\midrule
-HIGGS & Raw & 5 & 6 & 5 & 5 & 6 & 7/16 & 9/52 \\
- & Temp. & 2 & 2 & 3 & 2 & 3 & 2/7 & 2/40 \\
- & Isotonic & 7 & 10 & 9 & 0 & 17 & 0/26 & 2/2 \\
-\bottomrule
-\end{tabular*}
-\par\vspace{4pt}\raggedright\footnotesize \emph{Common} and \emph{Any} count pairs reversing at all seeds or at least one. The last two columns pool 63 comparisons per row. \emph{Interval} gives the fraction of reversals whose paired ECE interval excludes zero in the observed direction. The last column gives the reversal rate among pairs with an absolute ECE gap above $0.001$.\par
-\end{table}%
-}
-
-\newcommand{\Directions}{%
-\begin{table}[!htb]
-\centering
-\caption{Six of the 37 cases, selected post hoc to illustrate retention and switches.}
-\label{tab:directions}
-\vspace{5pt}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrr@{}}
-\toprule
-\multicolumn{8}{@{}l}{\textit{A. Original gaps and separate within-seed draws}} \\[2pt]
- &  &  & \multicolumn{2}{c}{Min. gap} & \multicolumn{3}{c}{Within seed} \\
-\cmidrule(lr){4-5}\cmidrule(lr){6-8}
-Task & Map & Loss / ECE & Loss & ECE & 42 & 102 & 202 \\
-\midrule
-Airlines & Raw & XGB / MLP & 7.643 & 2.5590 & 1,000 & 1,000 & 1,000 \\
- & Raw & LGB / PLR & 0.251 & 0.2717 & 914 & 610 & 980 \\
- & Isotonic & LGB / PLR & 0.338 & 0.2746 & 879 & 699 & 840 \\
-\addlinespace[3pt]
-HIGGS & Raw & Res / GPR & 14.710 & 1.1656 & 967 & 996 & 941 \\
- & Temp. & XGB / Cat & 4.757 & 0.6629 & 964 & 986 & 993 \\
- & Temp. & MLP / GPR & 2.242 & 0.0067 & 672 & 523 & 522 \\
-\midrule
-\multicolumn{8}{@{}l}{\textit{B. Shared test draws across all three seeds}} \\[2pt]
-Task & Map & Loss / ECE & Refit & Opposite & Loss & ECE & Both \\
-\midrule
-Airlines & Raw & XGB / MLP & --- & 1,000 & 1,000 & 1,000 & 1,000 \\
- & Raw & LGB / PLR & --- & 577 & 988 & 583 & 577 \\
- & Isotonic & LGB / PLR & No & 552 & 951 & 575 & 547 \\
-\addlinespace[3pt]
-HIGGS & Raw & Res / GPR & --- & 905 & 1,000 & 905 & 905 \\
- & Temp. & XGB / Cat & No & 950 & 1,000 & 950 & 950 \\
- & Temp. & MLP / GPR & No & 238 & 1,000 & 238 & 238 \\
-\addlinespace[5pt]
-Airlines & Isotonic & LGB / PLR & Yes & 335 & 788 & 379 & 307 \\
-HIGGS & Temp. & XGB / Cat & Yes & 935 & 1,000 & 935 & 935 \\
- & Temp. & MLP / GPR & Yes & 233 & 1,000 & 233 & 233 \\
-\bottomrule
-\end{tabular*}
-\par\vspace{4pt}\raggedright\footnotesize The first model has lower loss and the second lower ECE. A gives minimum gaps across seeds ($\times 1{,}000$). Within-seed columns count draws retaining both observed preferences out of 1,000 draws per seed. B uses a separate set of 1,000 draws shared across seeds. Opposite allows either direction of disagreement at every seed. Loss, ECE and Both require the original preferences at every seed. The archive gives all pairs in \nolinkurl{joint_direction.csv} (A) and \nolinkurl{selection/direction.csv} (gaps and B) under \nolinkurl{results/}. XGB, LGB and Cat denote XGBoost, LightGBM and CatBoost. MLP, Res, PLR and GPR denote TabularMLP, TabularResNet, PLRResNet and GPR-Net.\par
-\end{table}%
-}
-
-\newcommand{\JointResults}{%
-\begin{table}[!htbp]
-\centering
-\caption{Pairs reversing at every seed before and after resampling.}
-\label{tab:joint}
-\vspace{5pt}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrcrcr@{}}
-\toprule
- &  &  & \multicolumn{2}{c}{Fixed maps} & \multicolumn{2}{c}{Refitted maps} \\
-\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Task & Map & $C$ & Median [interval] & Empty & Median [interval] & Empty \\
-\midrule
-Airlines & Raw & 12 & 11\,[8, 13] & 0 & --- & --- \\
- & Temp. & 12 & 11\,[9, 14] & 0 & 11\,[9, 15] & 0 \\
- & Isotonic & 6 & 5\,[1, 11] & 11 & 5\,[0, 11] & 46 \\
-\midrule
-HIGGS & Raw & 5 & 4\,[2, 6] & 0 & --- & --- \\
- & Temp. & 2 & 1\,[0, 4] & 32 & 1\,[0, 4] & 42 \\
- & Isotonic & 0 & 2\,[0, 8] & 107 & 3\,[0, 9] & 140 \\
-\bottomrule
-\end{tabular*}
-\par\vspace{4pt}\raggedright\footnotesize $C$ is the observed intersection size. Each block gives the median and the 2.5th and 97.5th percentiles of $C$ and the number of empty intersections in 1,000 draws. All seeds share test weights. Refitting also resamples calibration rows independently. Raw predictions have no calibration map.\par
-\end{table}%
-}
-
-\newcommand{\Switches}{%
-\begin{table}[!htbp]
-\centering
-\caption{Changes of ECE leader after refitting on resampled calibration rows.}
-\label{tab:switches}
-\vspace{5pt}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrcr@{}}
-\toprule
-Task & Map & Switches & Rate & Median $g$ & $g>0.001$ & No GPR \\
-\midrule
-Airlines & Temp. & 775 & 25.8\% & 0.000110 & 0/775 & 23.5\% \\
- & Isotonic & 2,097 & 69.9\% & 0.000409 & 215/2,097 & 63.3\% \\
-\midrule
-HIGGS & Temp. & 508 & 16.9\% & 0.000095 & 0/508 & 13.1\% \\
- & Isotonic & 2,035 & 67.8\% & 0.000605 & 515/2,035 & 64.3\% \\
-\bottomrule
-\end{tabular*}
-\par\vspace{4pt}\raggedright\footnotesize Each row uses the same 3,000 seed--draw combinations within a task. The median gap $g$ and fraction above $0.001$ use switches only. Both leaders are scored with refitted maps. The last column excludes GPR-Net from the switch rate calculation.\par
-\end{table}%
-}
-
 \newcommand{\Binning}{%
 \begin{table}[!htbp]
 \centering
@@ -454,28 +330,103 @@ Airlines & 15 & 7 & --- & 1,000 & 0 & 0 \\
 \label{tab:holdout}
 \vspace{5pt}
 \footnotesize
+\setlength{\tabcolsep}{1.35pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+ &  &  & \multicolumn{3}{c}{Mean log loss} & \multicolumn{2}{c}{Pass (\%)} & \multicolumn{2}{c}{Change (pp)} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Task & Bins & No. & C & L & $\Delta$ & C & L & $\Delta$ & SE \\
+\midrule
+HIGGS & 15 & 7 & 0.447938 & 0.447059 & 0.000879 & 66.9 & 68.4 & $-1.5$ & 0.43 \\
+ & 20 &  & 0.449301 & 0.447059 & 0.002243 & 56.6 & 55.0 & $+1.6$ & 1.07 \\
+\midrule
+ & 15 & 21 & 0.447003 & 0.447003 & 0.000000 & 100.0 & 100.0 & $0.0$ & 0.00 \\
+ & 20 &  & 0.447006 & 0.447003 & 0.000003 & 100.0 & 100.0 & $0.0$ & 0.00 \\
+\midrule
+Airlines & 15 & 7 & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 & $0.0$ & 0.00 \\
+ & 20 &  & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 & $0.0$ & 0.00 \\
+\midrule
+ & 15 & 21 & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 & $0.0$ & 0.00 \\
+ & 20 &  & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 & $0.0$ & 0.00 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize Each rule selects on 250,000 rows and is evaluated on the other 250,000. C minimizes loss under the mean ECE limit. L minimizes loss alone. Pass rates use the 1,000 original splits. Differences are C minus L before rounding. The pass-rate difference and its paired Monte Carlo standard error (SE) are in percentage points. Seven options are raw. The set of 21 includes temperature-scaled and isotonic outputs.\par
+\end{table}%
+}
+
+\newcommand{\CrossScores}{%
+\begin{table}[!htbp]
+\centering
+\caption{How often did each HIGGS choice pass under the same evaluation grid?}
+\label{tab:crossscore}
+\vspace{5pt}
+\small
 \setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Grid for selection & Evaluate with 15 bins & Evaluate with 20 bins \\
+\midrule
+15 bins & 669 & 548 \\
+20 bins & 666 & 566 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize Each cell counts passes on the same 1,000 evaluation halves at $c=0.004$. Both selection rules minimize loss subject to the limit among seven raw classifiers. Only the selection grid differs within a column.\par
+\end{table}%
+}
+
+\newcommand{\FitChoices}{%
+\begin{table}[!htbp]
+\centering
+\caption{Training seeds and candidate outputs on the original HIGGS splits.}
+\label{tab:fitchoice}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+ &  & \multicolumn{2}{c}{15 bins} & \multicolumn{2}{c}{20 bins} & 20 bins \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Scores & Candidates & C & L & C & L & $\Delta$ loss \\
+\midrule
+Seed 42 & 7 raw & 693 & 699 & 613 & 565 & 0.002286 \\
+Seed 102 & 7 raw & 471 & 509 & 249 & 410 & 0.005017 \\
+Seed 202 & 7 raw & 780 & 776 & 672 & 628 & 0.001276 \\
+\midrule
+Mean & 7 raw & 669 & 684 & 566 & 550 & 0.002243 \\
+Mean & 7 raw plus T & 1,000 & 1,000 & 1,000 & 1,000 & 0.000003 \\
+Mean & 7 temperature-scaled & 1,000 & 1,000 & 1,000 & 1,000 & 0.000003 \\
+Mean & All except T & 685 & 684 & 568 & 550 & 0.000413 \\
+Mean & All 21 & 1,000 & 1,000 & 1,000 & 1,000 & 0.000003 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize Entries count passes out of 1,000 under constrained (C) and loss-only (L) selection at $c=0.004$. The first three rows use one fit throughout. All later rows use the mean of three scores. T denotes temperature-scaled TabularResNet. The last column gives the mean evaluation loss difference (C minus L) with 20 bins.\par
+\end{table}%
+}
+
+\newcommand{\ParentChecks}{%
+\begin{table}[!htbp]
+\centering
+\caption{Fixed roles within each of 200 initial HIGGS partitions.}
+\label{tab:parents}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{1.9pt}
 \renewcommand{\arraystretch}{1.12}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
- &  &  & \multicolumn{3}{c}{Mean log loss} & \multicolumn{2}{c}{Passes} \\
-\cmidrule(lr){4-6}\cmidrule(l){7-8}
-Task & Bins & Options & C & L & Difference & C (\%) & L (\%) \\
+Pools & Bins & $m$ & C passes & L passes & $\Delta$ (pp) & SE & $\Delta$ loss \\
 \midrule
-HIGGS & 15 & 7 & 0.447938 & 0.447059 & 0.000879 & 66.9 & 68.4 \\
- & 20 &  & 0.449301 & 0.447059 & 0.002243 & 56.6 & 55.0 \\
+$A\to B$ & 15 & 9,995 & 5,908 & 5,553 & $+3.55$ & 1.24 & 0.002343 \\
+ & 20 & 9,930 & 5,213 & 3,610 & $+16.14$ & 1.78 & 0.005399 \\
 \midrule
- & 15 & 21 & 0.447003 & 0.447003 & 0.000000 & 100.0 & 100.0 \\
- & 20 &  & 0.447006 & 0.447003 & 0.000003 & 100.0 & 100.0 \\
-\midrule
-Airlines & 15 & 7 & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 \\
- & 20 &  & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 \\
-\midrule
- & 15 & 21 & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 \\
- & 20 &  & 0.408253 & 0.408253 & 0.000000 & 100.0 & 100.0 \\
+$B\to A$ & 15 & 9,999 & 5,709 & 5,272 & $+4.37$ & 1.12 & 0.002056 \\
+ & 20 & 9,884 & 4,691 & 3,406 & $+13.00$ & 1.73 & 0.004651 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{4pt}\raggedright\footnotesize Both rules select on 250,000 rows and are evaluated on the other 250,000. Constrained (C) minimizes loss subject to the ECE limit. Loss only (L) ignores it. The difference is C minus L, computed before rounding. Passes are percentages of the 1,000 splits. Seven options are raw, and 21 include temperature scaling and isotonic regression.\par
+\par\vspace{4pt}\raggedright\footnotesize Each direction uses 50 subset pairs per initial partition and 200,000 rows per side. The matched denominator $m$ excludes attempts without an eligible choice. Passes compare the constrained (C) and loss-only (L) rules among seven raw classifiers. The change and its Monte Carlo standard error (SE) use percentage points. The last column is the mean evaluation loss difference.\par
 \end{table}%
 }
 

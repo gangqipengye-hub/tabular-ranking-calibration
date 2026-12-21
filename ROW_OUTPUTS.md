@@ -1,6 +1,6 @@
 # Row-level outputs for Airlines and HIGGS
 
-[Replication release v1.2.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.2.0) supplies the archived predictions for *Choosing Tabular Classifiers Under a Calibration Error Limit*. The [v1.6.0 analysis](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.6.0) reuses the unchanged v1.2.0 row ZIP. Its 80 original NPZ files cover the six task and seed combinations. Keep the release checksums outside the analysis directory. The selection replay, validation, original-partition check and two refit checks read the intact ZIP. For programs that take a directory, extract only the original_npz/ subtree so neither internal checksum manifest replaces the other.
+[Replication release v1.2.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.2.0) supplies the archived predictions for *Choosing Tabular Classifiers Under a Calibration Error Limit*. The [v1.7.0 analysis](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.7.0) reuses the unchanged v1.2.0 row ZIP. Its 80 original NPZ files cover the six task and seed combinations. Keep the release checksums outside the analysis directory. The selection replay, validation, original-partition check and two refit checks read the intact ZIP. For programs that take a directory, extract only the original_npz/ subtree so neither internal checksum manifest replaces the other.
 
 ## How the files fit together
 
@@ -112,3 +112,5 @@ The SHA-256 values below cover the original NPZ bytes. Paths are relative to the
 | `original_npz/higgs/42/folds/fold3.npz` | 20001228 | `9da7cbe09a12ccce66b223696cf40df2ef1bf2bbca8f099a9931c7a0c53ad01a` |
 | `original_npz/higgs/42/folds/fold4.npz` | 20001228 | `48ce8aadbeed852f5219fbda64c7740985834cd76b02aa4ba64f2f73d124c3b7` |
 | `original_npz/higgs/rows.npz` | 99001982 | `dbb18abb2ff9c5b6a7d2640389f71e34b243933f932a3134092bfeb3e5e83fb4` |
+
+See [VALIDATION.md](VALIDATION.md) for the added post hoc HIGGS subset and fixed-pool replays. The 21 raw prediction vectors use this same archive.

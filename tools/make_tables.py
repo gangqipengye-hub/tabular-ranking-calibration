@@ -19,7 +19,7 @@ def begin(cmd,cap,lab,cols,size='small',pos='!htbp'):
     # immediately below the measurements, inside the same float.
     global note
     title, _, note = cap.partition('|')
-    pad = {'leads': '1.8pt', 'bins': '1.15pt'}.get(lab, '2.5pt')
+    pad = {'leads': '1.8pt', 'bins': '1.15pt', 'holdout': '1.35pt', 'parents': '1.9pt'}.get(lab, '2.5pt')
     emit('\\newcommand{\\'+cmd+'}{%',r'\begin{table}['+pos+']',r'\centering',
         r'\caption{'+title+'}',r'\label{tab:'+lab+'}',r'\vspace{5pt}',chr(92)+size,
         r'\setlength{\tabcolsep}{'+pad+'}',r'\renewcommand{\arraystretch}{1.12}',
@@ -256,22 +256,67 @@ with (base/'results/holdout/policies.csv').open(encoding='utf8') as f:
 assert len(hold)==24
 def losses(t):
     return [f"{float(t[k]):.6f}" for k in ('evaluation_loss','loss_only_loss_matched','delta_loss')]
-def heading(left):
-    row(*left,r'\multicolumn{3}{c}{Mean log loss}',r'\multicolumn{2}{c}{Passes}')
-    emit(r'\cmidrule(lr){4-6}\cmidrule(l){7-8}')
+def validated(name):
+    with (base/'results/validation'/(name+'.csv')).open(encoding='utf8',newline='') as f:
+        return list(csv.DictReader(f))
+
+validation={(r['task'],r['fit'],int(r['grid']),r['pool']):r for r in validated('policies') if r['direction']=='forward'}
+def signed(x,places=2):
+    x=float(x)
+    return ('$'+format(x, f'+.{places}f' if x!=0 else f'.{places}f')+'$')
+
 begin('HoldoutResults',
-      r'Post hoc internal validation on disjoint test halves at $c=0.004$.|Both rules select on 250,000 rows and are evaluated on the other 250,000. Constrained (C) minimizes loss subject to the ECE limit. Loss only (L) ignores it. The difference is C minus L, computed before rounding. Passes are percentages of the 1,000 splits. Seven options are raw, and 21 include temperature scaling and isotonic regression.',
-      'holdout','lrrrrrrr','footnotesize')
-heading(['','',''])
-row('Task','Bins','Options','C','L','Difference',r'C (\%)',r'L (\%)')
+      r'Post hoc internal validation on disjoint test halves at $c=0.004$.|Each rule selects on 250,000 rows and is evaluated on the other 250,000. C minimizes loss under the mean ECE limit. L minimizes loss alone. Pass rates use the 1,000 original splits. Differences are C minus L before rounding. The pass-rate difference and its paired Monte Carlo standard error (SE) are in percentage points. Seven options are raw. The set of 21 includes temperature-scaled and isotonic outputs.',
+      'holdout','lrrrrrrrrr','footnotesize')
+row('','','',r'\multicolumn{3}{c}{Mean log loss}',r'\multicolumn{2}{c}{Pass (\%)}',r'\multicolumn{2}{c}{Change (pp)}')
+emit(r'\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}')
+row('Task','Bins','No.','C','L',r'$\Delta$','C','L',r'$\Delta$','SE')
 for task in ['higgs','airlines']:
     for n in (7,21):
         emit(r'\midrule')
         for k in (15,20):
             t=hold[task,'halves',k,n]
-            assert int(t['selected'])==1000
-            row(labels[task] if n==7 and k==15 else '', k,n if k==15 else '',*losses(t),
-                *(f"{int(t[x])/10:.1f}" for x in ('passed','loss_only_pass_matched')))
+            r=validation[task,'mean',k,'raw' if n==7 else 'all']
+            assert int(t['selected'])==int(r['valid'])==1000
+            assert t['passed']==r['passed'] and t['loss_only_pass_matched']==r['baseline']
+            assert abs(float(t['delta_loss'])-float(r['delta_loss']))<2e-12
+            row(labels[task] if n==7 and k==15 else '',k,n if k==15 else '',*losses(t),
+                *(f"{int(t[x])/10:.1f}" for x in ('passed','loss_only_pass_matched')),
+                signed(r['delta_pp'],1),f"{float(r['mcse_pp']):.2f}")
+end()
+
+grid_cells={(int(r['selection_bins']),int(r['evaluation_bins'])):int(r['passed'])
+             for r in validated('grid_choices') if r['task']=='higgs' and r['direction']=='forward'}
+begin('CrossScores',
+  r'How often did each HIGGS choice pass under the same evaluation grid?|Each cell counts passes on the same 1,000 evaluation halves at $c=0.004$. Both selection rules minimize loss subject to the limit among seven raw classifiers. Only the selection grid differs within a column.',
+  'crossscore','lrr','small')
+row('Grid for selection','Evaluate with 15 bins','Evaluate with 20 bins')
+emit(r'\midrule')
+for g in (15,20):
+    row(str(g)+' bins',grid_cells[g,15],grid_cells[g,20])
+end()
+
+begin('FitChoices',r'Training seeds and candidate outputs on the original HIGGS splits.|Entries count passes out of 1,000 under constrained (C) and loss-only (L) selection at $c=0.004$. The first three rows use one fit throughout. All later rows use the mean of three scores. T denotes temperature-scaled TabularResNet. The last column gives the mean evaluation loss difference (C minus L) with 20 bins.',
+  'fitchoice','llrrrrr','footnotesize')
+row('','',r'\multicolumn{2}{c}{15 bins}',r'\multicolumn{2}{c}{20 bins}',r'20 bins')
+emit(r'\cmidrule(lr){3-4}\cmidrule(lr){5-6}')
+row('Scores','Candidates','C','L','C','L',r'$\Delta$ loss')
+emit(r'\midrule')
+for fit,pool,desc in [('42','raw','7 raw'),('102','raw','7 raw'),('202','raw','7 raw'),('mean','raw','7 raw'),('mean','add_temp_res','7 raw plus T'),('mean','temp_only','7 temperature-scaled'),('mean','drop_temp_res','All except T'),('mean','all','All 21')]:
+    if pool=='raw' and fit=='mean':emit(r'\midrule')
+    a,b=[validation['higgs',fit,k,pool] for k in (15,20)]
+    assert a['valid']==b['valid']=='1000'
+    row('Mean' if fit=='mean' else 'Seed '+fit,desc,*(fmt(r[x]) for r in (a,b) for x in ['passed','baseline']),dec(b['delta_loss']))
+end()
+
+begin('ParentChecks',r'Fixed roles within each of 200 initial HIGGS partitions.|Each direction uses 50 subset pairs per initial partition and 200,000 rows per side. The matched denominator $m$ excludes attempts without an eligible choice. Passes compare the constrained (C) and loss-only (L) rules among seven raw classifiers. The change and its Monte Carlo standard error (SE) use percentage points. The last column is the mean evaluation loss difference.',
+    'parents','lrrrrrrr','footnotesize')
+row('Pools','Bins','$m$','C passes','L passes',r'$\Delta$ (pp)','SE',r'$\Delta$ loss')
+for tag,title in [('A_to_B',r'$A\to B$'),('B_to_A',r'$B\to A$')]:
+    emit(r'\midrule')
+    for k in (15,20):
+        r,=[r for r in validated('parent_summary') if r['direction']==tag and r['first_parent']=='1' and int(r['grid'])==k]
+        row(title if k==15 else '',k,fmt(r['valid']),fmt(r['passed']),fmt(r['baseline']),signed(r['delta_pp']),f"{float(r['mcse_pp']):.2f}",dec(r['delta_loss']))
 end()
 
 begin('FixedRoles',
@@ -288,5 +333,62 @@ for tag,title in [('A_to_B',r'$A\to B$'),('B_to_A',r'$B\to A$')]:
             row(title if n==7 and k==15 else '',k,n if k==15 else '',fmt(t['selected']),*losses(t)[:2],fmt(t['passed']),fmt(t['loss_only_pass_matched']))
 end()
 
+# Keep the secondary ranking results independently readable from the release.
+b=out.index(r'\newcommand{\Reversals}{%')
+e=out.index(r'\newcommand{\Binning}{%')
+appendix=out[b:e]
+del out[b:e]
+supp_head=r"""\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.93in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,hyperref}
+\usepackage{microtype}
+\hypersetup{hidelinks}
+\setlength{\textfloatsep}{12pt}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{plain}
+"""
+supp_body=r"""
+\begin{document}
+{\Large\bfseries Ranking and calibration diagnostics\par}
+\textit{Supplement to Choosing Tabular Classifiers Under a Calibration Error Limit}
+
+These analyses use 15 equal-width bins. Each panel fixes a task, training seed and output rule. A reversal occurs when log loss and ECE prefer opposite classifiers. We write $D$ for the number of reversals within a panel and $C$ for the size of the intersection across three seeds. AUC, Brier score and log loss gave the same ranking in each of the 18 panels.
+
+\Reversals
+\Directions
+\clearpage
+\section*{Which preferences persist?}
+\begingroup\small
+We counted bootstrap draws retaining both observed preferences at every seed. If both preferences switch, the pair still disagrees but fails this check. The 37 cases involve 16 distinct pairs. The Spearman correlation between the minimum absolute ECE gap across seeds and retention was $0.890$ overall, $0.872$ on Airlines and $0.714$ on HIGGS. These descriptive comparisons share classifiers and rows.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.790\linewidth]{../figures/supplement_rankings.pdf}
+\caption{\small (a) Minimum ECE gap across fits, scaled by 1,000, and retention of both preferences. The dashed line marks $0.001$ in original units. Some points overlap. (b) Dark segments also require both classifiers to remain on the frontier. (c) The 599 draws retain both leaders at every seed. OpenAI Codex assisted with the plotting code.}
+\end{figure}
+
+On raw HIGGS, TabularResNet retained its loss advantage over GPR-Net and its ECE disadvantage at every seed in 905 draws. Another classifier beat GPR-Net on both metrics at one or more seeds in 306 of these. Among the remaining 599 draws, the frontier changed in 91, 300 and 57 at seeds 42, 102 and 202. The union contained 349 draws. Across the three fits, $448/1{,}797$ seed--draw comparisons ($24.9\%$) showed a change. The frontier of mean scores changed in 76 draws.
+\par\endgroup
+
+\clearpage
+\section*{Changing the calibration sample}
+For each resampled test set we compared fixed calibration maps with maps refitted on a resample of the calibration rows. We kept both comparisons paired. For each change of leader, $g$ is the ECE of the former leader minus that of the new leader on the refitted outputs.
+\JointResults
+\Switches
+
+The isotonic switch rate exceeded the temperature-scaling rate by 44.1 percentage points on Airlines and 50.9 on HIGGS. The paired Monte Carlo standard errors were 1.23 and 1.13 points, respectively. They describe simulation precision for these fits and rows. Only 14 of 2,097 isotonic switches on Airlines and 51 of 2,035 on HIGGS exceeded $0.001$ in both directions. Each task contributes 3,000 dependent seed--draw comparisons.
+
+\smallskip
+\footnotesize The analysis code and data are in the accompanying release. OpenAI Codex assisted with computation, plotting and text preparation as described in the article.
+\end{document}
+"""
 (base/'paper').mkdir(exist_ok=True)
+(base/'paper/rankings.tex').write_text(supp_head+'\n'.join(appendix)+'\n'+supp_body,encoding='utf8',newline='\n')
+
 (base/'paper/tables_auto.tex').write_text('\n'.join(out)+'\n',encoding='utf8',newline='\n')

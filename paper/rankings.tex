@@ -1,0 +1,172 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.93in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,hyperref}
+\usepackage{microtype}
+\hypersetup{hidelinks}
+\setlength{\textfloatsep}{12pt}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{plain}
+\newcommand{\Reversals}{%
+\begin{table}[!htbp]
+\centering
+\caption{Pairwise reversals between log loss and ECE by training seed.}
+\label{tab:reversals}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrcc@{}}
+\toprule
+ &  & \multicolumn{3}{c}{By seed ($D$)} & \multicolumn{2}{c}{Distinct pairs} & \multicolumn{2}{c}{Pooled comparisons} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Task & Map & 42 & 102 & 202 & Common & Any & Interval & Rev./eligible \\
+\midrule
+Airlines & Raw & 13 & 13 & 13 & 12 & 14 & 21/39 & 22/38 \\
+ & Temp. & 14 & 13 & 16 & 12 & 16 & 27/43 & 25/38 \\
+ & Isotonic & 12 & 11 & 9 & 6 & 15 & 2/32 & 3/5 \\
+\midrule
+HIGGS & Raw & 5 & 6 & 5 & 5 & 6 & 7/16 & 9/52 \\
+ & Temp. & 2 & 2 & 3 & 2 & 3 & 2/7 & 2/40 \\
+ & Isotonic & 7 & 10 & 9 & 0 & 17 & 0/26 & 2/2 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize \emph{Common} and \emph{Any} count pairs reversing at all seeds or at least one. The last two columns pool 63 comparisons per row. \emph{Interval} gives the fraction of reversals whose paired ECE interval excludes zero in the observed direction. The last column gives the reversal rate among pairs with an absolute ECE gap above $0.001$.\par
+\end{table}%
+}
+
+\newcommand{\Directions}{%
+\begin{table}[!htb]
+\centering
+\caption{Six of the 37 cases, selected post hoc to illustrate retention and switches.}
+\label{tab:directions}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textit{A. Original gaps and separate within-seed draws}} \\[2pt]
+ &  &  & \multicolumn{2}{c}{Min. gap} & \multicolumn{3}{c}{Within seed} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+Task & Map & Loss / ECE & Loss & ECE & 42 & 102 & 202 \\
+\midrule
+Airlines & Raw & XGB / MLP & 7.643 & 2.5590 & 1,000 & 1,000 & 1,000 \\
+ & Raw & LGB / PLR & 0.251 & 0.2717 & 914 & 610 & 980 \\
+ & Isotonic & LGB / PLR & 0.338 & 0.2746 & 879 & 699 & 840 \\
+\addlinespace[3pt]
+HIGGS & Raw & Res / GPR & 14.710 & 1.1656 & 967 & 996 & 941 \\
+ & Temp. & XGB / Cat & 4.757 & 0.6629 & 964 & 986 & 993 \\
+ & Temp. & MLP / GPR & 2.242 & 0.0067 & 672 & 523 & 522 \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{B. Shared test draws across all three seeds}} \\[2pt]
+Task & Map & Loss / ECE & Refit & Opposite & Loss & ECE & Both \\
+\midrule
+Airlines & Raw & XGB / MLP & --- & 1,000 & 1,000 & 1,000 & 1,000 \\
+ & Raw & LGB / PLR & --- & 577 & 988 & 583 & 577 \\
+ & Isotonic & LGB / PLR & No & 552 & 951 & 575 & 547 \\
+\addlinespace[3pt]
+HIGGS & Raw & Res / GPR & --- & 905 & 1,000 & 905 & 905 \\
+ & Temp. & XGB / Cat & No & 950 & 1,000 & 950 & 950 \\
+ & Temp. & MLP / GPR & No & 238 & 1,000 & 238 & 238 \\
+\addlinespace[5pt]
+Airlines & Isotonic & LGB / PLR & Yes & 335 & 788 & 379 & 307 \\
+HIGGS & Temp. & XGB / Cat & Yes & 935 & 1,000 & 935 & 935 \\
+ & Temp. & MLP / GPR & Yes & 233 & 1,000 & 233 & 233 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize The first model has lower loss and the second lower ECE. A gives minimum gaps across seeds ($\times 1{,}000$). Within-seed columns count draws retaining both observed preferences out of 1,000 draws per seed. B uses a separate set of 1,000 draws shared across seeds. Opposite allows either direction of disagreement at every seed. Loss, ECE and Both require the original preferences at every seed. The archive gives all pairs in \nolinkurl{joint_direction.csv} (A) and \nolinkurl{selection/direction.csv} (gaps and B) under \nolinkurl{results/}. XGB, LGB and Cat denote XGBoost, LightGBM and CatBoost. MLP, Res, PLR and GPR denote TabularMLP, TabularResNet, PLRResNet and GPR-Net.\par
+\end{table}%
+}
+
+\newcommand{\JointResults}{%
+\begin{table}[!htbp]
+\centering
+\caption{Pairs reversing at every seed before and after resampling.}
+\label{tab:joint}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrcrcr@{}}
+\toprule
+ &  &  & \multicolumn{2}{c}{Fixed maps} & \multicolumn{2}{c}{Refitted maps} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Task & Map & $C$ & Median [interval] & Empty & Median [interval] & Empty \\
+\midrule
+Airlines & Raw & 12 & 11\,[8, 13] & 0 & --- & --- \\
+ & Temp. & 12 & 11\,[9, 14] & 0 & 11\,[9, 15] & 0 \\
+ & Isotonic & 6 & 5\,[1, 11] & 11 & 5\,[0, 11] & 46 \\
+\midrule
+HIGGS & Raw & 5 & 4\,[2, 6] & 0 & --- & --- \\
+ & Temp. & 2 & 1\,[0, 4] & 32 & 1\,[0, 4] & 42 \\
+ & Isotonic & 0 & 2\,[0, 8] & 107 & 3\,[0, 9] & 140 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize $C$ is the observed intersection size. Each block gives the median and the 2.5th and 97.5th percentiles of $C$ and the number of empty intersections in 1,000 draws. All seeds share test weights. Refitting also resamples calibration rows independently. Raw predictions have no calibration map.\par
+\end{table}%
+}
+
+\newcommand{\Switches}{%
+\begin{table}[!htbp]
+\centering
+\caption{Changes of ECE leader after refitting on resampled calibration rows.}
+\label{tab:switches}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrcr@{}}
+\toprule
+Task & Map & Switches & Rate & Median $g$ & $g>0.001$ & No GPR \\
+\midrule
+Airlines & Temp. & 775 & 25.8\% & 0.000110 & 0/775 & 23.5\% \\
+ & Isotonic & 2,097 & 69.9\% & 0.000409 & 215/2,097 & 63.3\% \\
+\midrule
+HIGGS & Temp. & 508 & 16.9\% & 0.000095 & 0/508 & 13.1\% \\
+ & Isotonic & 2,035 & 67.8\% & 0.000605 & 515/2,035 & 64.3\% \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize Each row uses the same 3,000 seed--draw combinations within a task. The median gap $g$ and fraction above $0.001$ use switches only. Both leaders are scored with refitted maps. The last column excludes GPR-Net from the switch rate calculation.\par
+\end{table}%
+}
+
+
+\begin{document}
+{\Large\bfseries Ranking and calibration diagnostics\par}
+\textit{Supplement to Choosing Tabular Classifiers Under a Calibration Error Limit}
+
+These analyses use 15 equal-width bins. Each panel fixes a task, training seed and output rule. A reversal occurs when log loss and ECE prefer opposite classifiers. We write $D$ for the number of reversals within a panel and $C$ for the size of the intersection across three seeds. AUC, Brier score and log loss gave the same ranking in each of the 18 panels.
+
+\Reversals
+\Directions
+\clearpage
+\section*{Which preferences persist?}
+\begingroup\small
+We counted bootstrap draws retaining both observed preferences at every seed. If both preferences switch, the pair still disagrees but fails this check. The 37 cases involve 16 distinct pairs. The Spearman correlation between the minimum absolute ECE gap across seeds and retention was $0.890$ overall, $0.872$ on Airlines and $0.714$ on HIGGS. These descriptive comparisons share classifiers and rows.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.790\linewidth]{../figures/supplement_rankings.pdf}
+\caption{\small (a) Minimum ECE gap across fits, scaled by 1,000, and retention of both preferences. The dashed line marks $0.001$ in original units. Some points overlap. (b) Dark segments also require both classifiers to remain on the frontier. (c) The 599 draws retain both leaders at every seed. OpenAI Codex assisted with the plotting code.}
+\end{figure}
+
+On raw HIGGS, TabularResNet retained its loss advantage over GPR-Net and its ECE disadvantage at every seed in 905 draws. Another classifier beat GPR-Net on both metrics at one or more seeds in 306 of these. Among the remaining 599 draws, the frontier changed in 91, 300 and 57 at seeds 42, 102 and 202. The union contained 349 draws. Across the three fits, $448/1{,}797$ seed--draw comparisons ($24.9\%$) showed a change. The frontier of mean scores changed in 76 draws.
+\par\endgroup
+
+\clearpage
+\section*{Changing the calibration sample}
+For each resampled test set we compared fixed calibration maps with maps refitted on a resample of the calibration rows. We kept both comparisons paired. For each change of leader, $g$ is the ECE of the former leader minus that of the new leader on the refitted outputs.
+\JointResults
+\Switches
+
+The isotonic switch rate exceeded the temperature-scaling rate by 44.1 percentage points on Airlines and 50.9 on HIGGS. The paired Monte Carlo standard errors were 1.23 and 1.13 points, respectively. They describe simulation precision for these fits and rows. Only 14 of 2,097 isotonic switches on Airlines and 51 of 2,035 on HIGGS exceeded $0.001$ in both directions. Each task contributes 3,000 dependent seed--draw comparisons.
+
+\smallskip
+\footnotesize The analysis code and data are in the accompanying release. OpenAI Codex assisted with computation, plotting and text preparation as described in the article.
+\end{document}
