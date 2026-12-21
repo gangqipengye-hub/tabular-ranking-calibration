@@ -1,0 +1,10 @@
+task,bins,calibration,candidates,original,same_pipeline,changed_map_only,changed_classifier,changes_at_any_seed,changed_42,changed_102,changed_202,unconstrained_winner_ineligible,raw_loss_minus_temp_on_original
+higgs,15,fixed,7,TabularResNet/raw,724,0,276,560,283,487,197,276,
+higgs,15,fixed,21,TabularResNet/temperature,1000,0,0,1,0,0,1,0,5.5822855e-05
+higgs,15,refit,21,TabularResNet/temperature,999,1,0,3,1,1,3,0,5.5822855e-05
+higgs,20,fixed,7,TabularResNet/raw,559,0,441,684,419,567,333,441,
+higgs,20,fixed,21,TabularResNet/temperature,1000,0,0,15,7,2,6,0,5.5822855e-05
+higgs,20,refit,21,TabularResNet/temperature,998,1,1,15,6,5,8,1,5.5822855e-05
+airlines,15,fixed,7,GPR-Net/raw,1000,0,0,0,0,0,0,0,
+airlines,15,fixed,21,GPR-Net/temperature,567,433,0,909,408,475,434,0,2.20755e-07
+airlines,15,refit,21,GPR-Net/temperature,370,630,0,877,592,295,644,0,2.20755e-07

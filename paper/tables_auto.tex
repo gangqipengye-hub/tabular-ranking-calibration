@@ -362,26 +362,88 @@ Bins & Eligible & Any & All & Mean & Mean only & Any & All & Mean & Mean only \\
 \newcommand{\ChoiceChanges}{%
 \begin{table}[!htbp]
 \centering
-\caption{Frontier membership and classifier choice on uncalibrated HIGGS.}
+\caption{Frontier membership and choice on uncalibrated HIGGS at $c=0.004$.}
 \label{tab:choice}
 \vspace{5pt}
-\small
+\footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.12}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrr@{}}
 \toprule
-Bins & Mean-score frontier & Same choice & New choice & Total \\
+Bins & Frontier & Kept & Switched & Draws & $\Delta L$ & $\Delta E$ \\
 \midrule
-15 & Unchanged & 345 & 178 & 523 \\
- & Changed & 35 & 41 & 76 \\
- & Total & 380 & 219 & 599 \\
+\multicolumn{7}{@{}l}{\textit{A. All draws}} \\
+15 & Unchanged & 601 & 223 & 824 & 0.002275 & 0.000807 \\
+ & Changed & 123 & 53 & 176 & 0.002230 & 0.000680 \\
+ & All & 724 & 276 & 1,000 & 0.002274 & 0.000768 \\
+\addlinespace[3pt]
+20 & Unchanged & 362 & 340 & 702 & 0.002286 & 0.000666 \\
+ & Changed & 197 & 101 & 298 & 0.012664 & 0.000849 \\
+ & All & 559 & 441 & 1,000 & 0.002324 & 0.000695 \\
 \midrule
-20 & Unchanged & 136 & 211 & 347 \\
- & Changed & 58 & 55 & 113 \\
- & Total & 194 & 266 & 460 \\
+\multicolumn{7}{@{}l}{\textit{B. Both leaders retained}} \\
+15 & Unchanged & 345 & 178 & 523 & 0.002274 & 0.000776 \\
+ & Changed & 35 & 41 & 76 & 0.002272 & 0.000655 \\
+ & All & 380 & 219 & 599 & 0.002274 & 0.000744 \\
+\addlinespace[3pt]
+20 & Unchanged & 136 & 211 & 347 & 0.002320 & 0.000614 \\
+ & Changed & 58 & 55 & 113 & 0.012752 & 0.000862 \\
+ & All & 194 & 266 & 460 & 0.002359 & 0.000648 \\
 \bottomrule
 \end{tabular*}
-\par\vspace{4pt}\raggedright\footnotesize Each grid retains draws preserving both metric leaders at every seed and by mean score. We compare the frontier and choice with those on the original sample for that grid. The choice minimizes mean log loss subject to mean ECE at most $0.004$. The original choice was TabularResNet on both grids.\par
+\par\vspace{4pt}\raggedright\footnotesize The baseline is the original sample on the same grid. The last two columns give separate medians over switches in original units (Eq.~\eqref{eq:cost}). A includes every draw. B retains both metric leaders at every seed and by mean score.\par
+\end{table}%
+}
+
+\newcommand{\EceCenter}{%
+\begin{table}[!htbp]
+\centering
+\caption{Distance to the HIGGS limit and upward shift in ECE for TabularResNet.}
+\label{tab:shift}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrr@{}}
+\toprule
+Bins & Output & Original & Bootstrap & Shift & Room & Shift/room \\
+15 & Raw & 0.003532 & 0.003778 & 0.000246 & 0.000468 & 52.5\% \\
+ & Temp. & 0.001771 & 0.002382 & 0.000611 & 0.002229 & 27.4\% \\
+\midrule
+20 & Raw & 0.003554 & 0.003947 & 0.000392 & 0.000446 & 88.0\% \\
+ & Temp. & 0.002097 & 0.002806 & 0.000709 & 0.001903 & 37.3\% \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize Each score averages three seed-specific ECEs. Bootstrap gives the mean across 1,000 draws with fixed predictions. Room is $0.004$ minus the original score. Ratios use unrounded values.\par
+\end{table}%
+}
+
+\newcommand{\ChoicePolicies}{%
+\begin{table}[!htbp]
+\centering
+\caption{Changes of classifier and calibration method at a mean ECE limit of $0.004$.}
+\label{tab:policies}
+\vspace{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrlrrr@{}}
+\toprule
+Task & Bins & Options & Maps & Unchanged & Map only & New classifier \\
+HIGGS & 15 & 7 & --- & 724 & 0 & 276 \\
+ &  & 21 & Fixed & 1,000 & 0 & 0 \\
+ &  & 21 & Refit & 999 & 1 & 0 \\
+\midrule
+HIGGS & 20 & 7 & --- & 559 & 0 & 441 \\
+ &  & 21 & Fixed & 1,000 & 0 & 0 \\
+ &  & 21 & Refit & 998 & 1 & 1 \\
+\midrule
+Airlines & 15 & 7 & --- & 1,000 & 0 & 0 \\
+ &  & 21 & Fixed & 567 & 433 & 0 \\
+ &  & 21 & Refit & 370 & 630 & 0 \\
+\bottomrule
+\end{tabular*}
+\par\vspace{4pt}\raggedright\footnotesize Each row compares 1,000 draws with the original choice for that candidate set. The seven raw outputs compete alone or alongside their temperature-scaled and isotonic versions. In the 21-candidate comparisons, both calibration maps are either held fixed or refitted on resampled calibration rows. The last three columns are mutually exclusive.\par
 \end{table}%
 }
 

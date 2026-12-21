@@ -209,17 +209,45 @@ for a in extra('robustness/bins'):
     row(k,x['eligible'],x['any_fit'],a['all_change'],x['mean_changed'],x['mean_only'],y['any_fit'],b['all_seeds'],y['mean_changed'],y['mean_only'])
 end()
 # The two grids have different leader-preserving samples.
-begin('ChoiceChanges',r'Frontier membership and classifier choice on uncalibrated HIGGS.|Each grid retains draws preserving both metric leaders at every seed and by mean score. We compare the frontier and choice with those on the original sample for that grid. The choice minimizes mean log loss subject to mean ECE at most $0.004$. The original choice was TabularResNet on both grids.','choice','rlrrr')
-row('Bins','Mean-score frontier','Same choice','New choice','Total')
-cross=extra('choices/cross_tab')
-for grid in ('15','20'):
-    emit(r'\midrule')
-    cell=[q for q in cross if q['bins']==grid]
-    assert [q['frontier'] for q in cell]==['unchanged','changed']
-    cols=('unchanged','changed','total')
-    for i,q in enumerate(cell):
-        row(grid if not i else '',q['frontier'].capitalize(),*(q[c] for c in cols))
-    row('','Total',*(sum(int(q[c]) for q in cell) for c in cols))
+costs=extra('selection_costs/frontier_costs')
+policies=extra('selection_costs/policies')
+shifts=extra('selection_costs/ece_shift')
+
+def dec(value):
+    return f'{float(value):.6f}'
+
+begin('ChoiceChanges',r'Frontier membership and choice on uncalibrated HIGGS at $c=0.004$.|The baseline is the original sample on the same grid. The last two columns give separate medians over switches in original units (Eq.~\eqref{eq:cost}). A includes every draw. B retains both metric leaders at every seed and by mean score.','choice','rlrrrrr','footnotesize')
+row('Bins','Frontier','Kept','Switched','Draws',r'$\Delta L$',r'$\Delta E$')
+for key,title in [('all','A. All draws'),('leaders_retained','B. Both leaders retained')]:
+    group(7,title)
+    for g in ['15','20']:
+        q=[v for v in costs if v['screen']==key and v['bins']==g]
+        assert [v['frontier'] for v in q]==['all','unchanged','changed']
+        if g=='20':emit(r'\addlinespace[3pt]')
+        for j in [1,2,0]:
+            x=q[j]
+            row(g if j==1 else '',x['frontier'].capitalize(),
+                *[fmt(x[k]) for k in ('kept','switched','draws')],
+                *[dec(x[k]) for k in ('loss_increase_median','ece_decrease_median')])
+end()
+
+begin('EceCenter',r'Distance to the HIGGS limit and upward shift in ECE for TabularResNet.|Each score averages three seed-specific ECEs. Bootstrap gives the mean across 1,000 draws with fixed predictions. Room is $0.004$ minus the original score. Ratios use unrounded values.','shift','rlrrrrr','footnotesize')
+row('Bins','Output','Original','Bootstrap','Shift','Room','Shift/room')
+for j,v in enumerate(shifts):
+    if j==2:emit(r'\midrule')
+    row(v['bins'] if not j%2 else '', 'Raw' if v['candidate'].endswith('/raw') else 'Temp.',
+        *[dec(v[x]) for x in ('original','bootstrap_mean','mean_shift','initial_slack')],
+        f"{100*float(v['shift_over_slack']):.1f}"+r'\%')
+end()
+
+begin('ChoicePolicies',r'Changes of classifier and calibration method at a mean ECE limit of $0.004$.|Each row compares 1,000 draws with the original choice for that candidate set. The seven raw outputs compete alone or alongside their temperature-scaled and isotonic versions. In the 21-candidate comparisons, both calibration maps are either held fixed or refitted on resampled calibration rows. The last three columns are mutually exclusive.','policies','lrrlrrr','footnotesize')
+row('Task','Bins','Options','Maps','Unchanged','Map only','New classifier')
+for j,v in enumerate(policies):
+    if j in [3,6]:emit(r'\midrule')
+    assert sum(int(v[k]) for k in ('same_pipeline','changed_map_only','changed_classifier'))==1000
+    row(labels[v['task']] if not j%3 else '', v['bins'] if not j%3 else '',v['candidates'],
+        '---' if v['candidates']=='7' else v['calibration'].capitalize(),
+        *(fmt(v[x]) for x in ('same_pipeline','changed_map_only','changed_classifier')))
 end()
 (base/'paper').mkdir(exist_ok=True)
 (base/'paper/tables_auto.tex').write_text('\n'.join(out)+'\n',encoding='utf8',newline='\n')

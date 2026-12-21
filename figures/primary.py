@@ -120,7 +120,7 @@ def score_plot(reports):
                     line(ax, x, y-1.95, x, y+1.95, COLORS[i], .78)
                 point(ax, xcoord(mean(vals)), y, i, 5.2)
     label(ax, 243, 270, "15-bin ECE  ×  1,000", 10.85, align="center")
-    save(fig, "fig1_scores")
+    save(fig, "supplement_scores")
 
 
 @mpl.rc_context(STYLE)
