@@ -1,10 +1,27 @@
 # Choosing Tabular Classifiers Under a Calibration Error Limit
 
-[Release v1.7.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.7.0) · [Post hoc internal validation](results/holdout/policies.csv) · [Paired decisions](results/selection_costs/paired_choices.csv) · [Costs](results/selection_costs/frontier_costs.csv) · [Fixed and refitted maps](results/selection_costs/policies.csv) · [Observed scores](evidence/BINARY_V1/scores.csv)
+[Release v1.8.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.8.0) · [Post hoc internal validation](results/holdout/policies.csv) · [Paired decisions](results/selection_costs/paired_choices.csv) · [Costs](results/selection_costs/frontier_costs.csv) · [Fixed and refitted maps](results/selection_costs/policies.csv) · [Observed scores](evidence/BINARY_V1/scores.csv)
 
-## Can the same choices change order on a smaller evaluation set?
+## Which observations supplied the selection sample?
 
-**Yes, on the stored HIGGS predictions.** We held both choices from 250,000 selection rows fixed. With 15 bins and a mean ECE limit of 0.004, the constrained choice passed less often on the full evaluation half and more often on its nested subset. Both pass rates fell. The comparison uses the same 9,997 eligible directions from 5,000 permutations. The limit and diagnostics were chosen after examining the data.
+The source mattered on HIGGS. For each of 5,000 test permutations we chose among seven raw classifiers on 200,000 rows. We compared selection on a subset of the other test half with selection on a subset of the original calibration partition. Both used **the same eligible evaluation samples**. We set an illustrative mean 15-bin ECE limit of 0.004 after inspecting the scores. The rates below use 9,997 matched directions. Each permutation supplied two directions, which stay together for the Monte Carlo errors.
+
+| Selection rows from | Evaluation rows | Constrained | Loss only | Difference (pp) | Added log loss |
+|:---|---:|---:|---:|---:|---:|
+| Test half | 250,000 | 67.05% | 68.76% | −1.71 | 0.002136 |
+| Test half | 200,000 | 57.92% | 54.70% | +3.22 | 0.002138 |
+| Calibration partition | 250,000 | 73.97% | 68.76% | +5.21 | 0.000416 |
+| Calibration partition | 200,000 | 60.97% | 54.70% | +6.27 | 0.000416 |
+
+In both designs the two pass rates fell with the smaller evaluation sample. Their order reversed only with selection from the test pool. On Airlines the two rules agreed and passed throughout. These are retrospective comparisons with fixed fits. The two sources also differ in the rows available across permutations.
+
+[Study plan](POOL_PROTOCOL.md) · [Results, definitions and CPU replay](POOL_RESULTS.md) · [All rates](results/pools/cells.csv) · [Paired changes](results/pools/changes.csv) · [Matched sources](results/pools/sources.csv) · [All 41 limits](results/pools/limits.csv)
+
+**Quick check with Python and NumPy.** In a working copy of the release, run `python -B tools/pool_study.py` and then `python -B tools/check_pools.py`. The second program recalculates counts, paired differences and simulation errors from stored scores using a separate decision routine. Both run offline.
+
+## What changes when selection uses all 250,000 rows of the opposite half?
+
+On HIGGS we held both choices from 250,000 selection rows fixed. With 15 bins and a mean ECE limit of 0.004, the constrained choice passed less often on the full evaluation half and more often on its nested subset. Both pass rates fell. The comparison uses the same 9,997 eligible directions from 5,000 permutations. The limit and diagnostics were chosen after examining the data.
 
 | Evaluation rows | Constrained | Loss only | Difference (pp) | Added log loss |
 |---:|---:|---:|---:|---:|
@@ -15,7 +32,7 @@
 
 On the **original 1,000 splits**, the 20-bin result with seven raw HIGGS classifiers was +1.6 percentage points for selection on mean scores. [Selecting and evaluating within each seed](results/validation/policies.csv) gave +4.8, −16.1 and +4.4 points. [Removing temperature-scaled TabularResNet](results/validation/substitutions.csv) from the full pool left 568 constrained passes and 550 loss-only passes. With it, both rules passed on all 1,000 original evaluation halves. The result depends on the candidates and evaluation sample.
 
-**Quick CPU check.** In a working copy of the repository or analysis ZIP, run `python -B tools/validation.py` and `python -B tools/check_validation.py` with NumPy. There is no training or network access in these commands. [Run the full CPU pipeline](#rebuild-all-cpu-outputs) to regenerate the original analyses, tables and plots. Use [the protocol](VALIDATION.md) for row-level replay and the separate [ranking supplement](paper/rankings.pdf) for the earlier pair and refit results.
+**Recheck the size comparison.** In a working copy of the repository or analysis ZIP, run `python -B tools/validation.py` and `python -B tools/check_validation.py` with NumPy. There is no training or network access in these commands. [Run the full CPU pipeline](#rebuild-all-cpu-outputs) to regenerate the original analyses, tables and plots. Use [the protocol](VALIDATION.md) for row-level replay and the separate [ranking supplement](paper/rankings.pdf) for the earlier pair and refit results.
 
 ## Which classifier meets the limit at the lowest loss?
 
@@ -56,7 +73,7 @@ A later [original-partition check](RAW_CHECK.md) uses the 250,000 original calib
 
 ### Reproduce the validation
 
-The following commands run from a working copy of the release with the CPU dependencies listed below. The first five use bundled scores and NumPy. Skip directly to the [split records](results/holdout/selections.csv) to inspect individual decisions.
+The following commands run from a working copy of the release with the CPU dependencies listed below. The first seven use bundled scores and NumPy. Skip directly to the [split records](results/holdout/selections.csv) to inspect individual decisions.
 
 ```text
 python -B tools/holdout.py
@@ -64,6 +81,8 @@ python -B tools/raw_partition.py
 python -B tools/check_choices.py
 python -B tools/validation.py
 python -B tools/check_validation.py
+python -B tools/pool_study.py
+python -B tools/check_pools.py
 python -B tools/make_tables.py
 python -B figures/holdout.py
 python -B figures/size.py
@@ -77,7 +96,7 @@ python -B tools/check_holdout.py ../row_outputs.zip
 python -B tools/raw_partition.py ../row_outputs.zip
 ```
 
-The replay verifies the ZIP, individual NPZ inputs and partitions, and regenerates two score arrays and [design metadata](results/holdout/design.json). The second command independently checks 4,000 masks and recalculates 2,520 score triples from explicit row slices. The last one recomputes the [84 original-partition score triples](results/holdout/raw_partition_scores.csv) from calibration logits and test probabilities. Then run the five commands above. Small platform-dependent floating-point differences are possible. Keep all rows in stored order.
+The replay verifies the ZIP, individual NPZ inputs and partitions, and regenerates two score arrays and [design metadata](results/holdout/design.json). The second command independently checks 4,000 masks and recalculates 2,520 score triples from explicit row slices. The last one recomputes the [84 original-partition score triples](results/holdout/raw_partition_scores.csv) from calibration logits and test probabilities. Then follow [the size replay](VALIDATION.md) and [the selection-source replay](POOL_RESULTS.md) if rebuilding every validation array. Run the seven scoring and checking commands above before regenerating the tables. Small platform-dependent floating-point differences are possible. Keep all rows in stored order.
 
 ### File conventions
 
@@ -93,11 +112,11 @@ In `results/choices`, `higgs_ece20.npy` holds fixed-map scores and `higgs_refit_
 
 ## Choose your starting point
 
-**CPU analysis.** Clone this repository at tag `v1.7.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.7.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 original score arrays, two HIGGS 20-bin ECE arrays and four internal validation arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
+**CPU analysis.** Clone this repository at tag `v1.8.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.8.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 original score arrays, two HIGGS 20-bin ECE arrays and seven internal validation arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
 
-**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. This is the unchanged v1.2.0 asset, SHA-256 `24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1`. The v1.7.0 release lists both ZIP hashes in one checksum file. The raw feature matrices and trained weights are excluded.
+**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. This is the unchanged v1.2.0 asset, SHA-256 `24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1`. The v1.8.0 release lists both ZIP hashes in one checksum file. The raw feature matrices and trained weights are excluded.
 
-1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.7.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
+1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.8.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
 2. Use a separate analysis directory. Each ZIP also contains its own file called `SHA256SUMS.txt`. Keep all three manifests separate. From the analysis root, verify the analysis contents before regeneration. Run `python -B tools/package_rows.py --verify row_outputs.zip` after placing the intact row ZIP there.
 3. For the original from-row replay, extract **only** the `original_npz/` subtree of the row archive into that directory. Keep the intact ZIP for the edge and binning checks. See [the row-level guide](ROW_OUTPUTS.md). Use copies because the analysis commands regenerate derived files.
 
@@ -164,6 +183,8 @@ python -B tools/raw_partition.py
 python -B tools/check_choices.py
 python -B tools/validation.py
 python -B tools/check_validation.py
+python -B tools/pool_study.py
+python -B tools/check_pools.py
 python -B tools/make_tables.py
 python -B figures/primary.py
 python -B figures/contrasts.py
@@ -230,6 +251,8 @@ python -B tools/raw_partition.py
 python -B tools/check_choices.py
 python -B tools/validation.py
 python -B tools/check_validation.py
+python -B tools/pool_study.py
+python -B tools/check_pools.py
 python -B tools/make_tables.py
 python -B figures/choice.py
 python -B figures/holdout.py

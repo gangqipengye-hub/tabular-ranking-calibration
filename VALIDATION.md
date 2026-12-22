@@ -2,6 +2,8 @@
 
 These analyses extend [the original post hoc internal validation](HOLDOUT_PROTOCOL.md). They use the same previously inspected test rows, trained models and calibration maps. The protocol here describes what was run. It was written after the original results were known. First we varied the starting partition of the fixed pools. We then compared two equal-sided sample sizes and crossed selection and evaluation sizes in a further exploratory analysis. There was no prospective registration, new training or additional data.
 
+For the extension to both tasks, 41 limits and selection from the original calibration partition, see [the plan](POOL_PROTOCOL.md) and [the paired results and reproduction steps](POOL_RESULTS.md).
+
 ## Estimand and comparison
 
 At a mean positive-class ECE limit of 0.004, C chooses the lowest-loss candidate among eligible outputs. L minimizes natural-log loss in the same set without the limit. The candidate list breaks exact ties. Scores are computed separately for seeds 42, 102 and 202, averaged and rounded to 12 decimal places for comparison. In the individual-fit check, the same single fit is used on both sides. Predictions are never averaged. A candidate includes an output map as well as a classifier.
@@ -24,7 +26,7 @@ The [independent checker](tools/check_validation.py) uses sorted choices and dir
 
 ## Regenerate from predictions
 
-This step needs g++ with C++17 and the intact [row archive](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip). Pass the archive path explicitly. Use [the release hashes](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.7.0/SHA256SUMS.txt) to check the ZIPs.
+This step needs g++ with C++17 and the intact [row archive](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip). Pass the archive path explicitly. Use [the release hashes](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.8.0/SHA256SUMS.txt) to check the ZIPs.
 
 ```sh
 python -B tools/check_holdout.py ../row_outputs.zip

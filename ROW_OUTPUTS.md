@@ -1,6 +1,6 @@
 # Row-level outputs for Airlines and HIGGS
 
-[Replication release v1.2.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.2.0) supplies the archived predictions for *Choosing Tabular Classifiers Under a Calibration Error Limit*. The [v1.7.0 analysis](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.7.0) reuses the unchanged v1.2.0 row ZIP. Its 80 original NPZ files cover the six task and seed combinations. Keep the release checksums outside the analysis directory. The selection replay, validation, original-partition check and two refit checks read the intact ZIP. For programs that take a directory, extract only the original_npz/ subtree so neither internal checksum manifest replaces the other.
+[Replication release v1.2.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.2.0) supplies the archived predictions for *Choosing Tabular Classifiers Under a Calibration Error Limit*. The [v1.8.0 analysis](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.8.0) reuses the unchanged v1.2.0 row ZIP. Its 80 original NPZ files cover the six task and seed combinations. Keep the release checksums outside the analysis directory. The [selection-source replay](POOL_RESULTS.md), half-split validation, original-partition check and two refit checks read the intact ZIP. For programs that take a directory, extract only the original_npz/ subtree so neither internal checksum manifest replaces the other.
 
 ## How the files fit together
 

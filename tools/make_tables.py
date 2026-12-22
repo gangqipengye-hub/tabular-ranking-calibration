@@ -296,6 +296,33 @@ for g in (15,20):
     row(str(g)+' bins',grid_cells[g,15],grid_cells[g,20])
 end()
 
+# Match each source on exactly the same V and S size.
+def pool_data(filename):
+    with (base/'results/pools'/(filename+'.csv')).open(encoding='utf8',newline='') as file:
+        return list(csv.DictReader(file))
+
+source_cells={(int(r['grid']),r['source'],int(r['V'])):r for r in pool_data('cells')
+              if r['task']=='higgs' and r['cap']=='0.00400' and r['eligible']=='cross'}
+assert len(source_cells)==8
+begin('PoolResults',r'Selection from two sources on HIGGS at the same evaluation sizes.|Both rules choose among seven raw classifiers on 200,000 rows. Test uses a subset of the opposite test half. Cal. uses a subset of the original calibration partition. The $m$ matched directions exclude 3 of 10,000 at 15 bins and 81 at 20 bins. Only Test lacked a choice. Both sources share evaluation sets of size $V$ (thousands). Differences are constrained (C) minus loss alone (L) before rounding. The pass-rate difference and paired Monte Carlo standard error (SE) are in percentage points. The limit is $0.004$.',
+      'poolsource','llrrrrrrr','footnotesize')
+row('','','','',r'\multicolumn{2}{c}{Pass (\%)}',r'\multicolumn{2}{c}{C $-$ L (pp)}','Extra')
+emit(r'\cmidrule(lr){5-6}\cmidrule(lr){7-8}')
+row('Bins','Source','$m$','$V$','C','L',r'$\Delta$','SE','log loss')
+for k in (15,20):
+    emit(r'\midrule')
+    for source,title in [('test','Test'),('cal','Cal.')]:
+        for n in [250000,200000]:
+            t=source_cells[k,source,n]
+            assert int(t['S'])==200000 and int(t['attempted'])==10000
+            assert t['valid']==source_cells[k,'test',n]['valid']==source_cells[k,'cal',n]['valid']
+            assert t['pass_L']==source_cells[k,'test',n]['pass_L']
+            row(k if source=='test' and n==250000 else '',title if n==250000 else '',
+                fmt(t['valid']) if n==250000 else '',n//1000,
+                *[f"{float(t[key]):.2f}" for key in ('rate_C','rate_L')],
+                signed(t['delta_pp']),f"{float(t['mcse_pp']):.2f}",dec(t['delta_loss']))
+end()
+
 begin('FitChoices',r'Training seeds and candidate outputs on the original HIGGS splits.|Entries count passes out of 1,000 under constrained (C) and loss-only (L) selection at $c=0.004$. The first three rows use one fit throughout. All later rows use the mean of three scores. T denotes temperature-scaled TabularResNet. The last column gives the mean evaluation loss difference (C minus L) with 20 bins.',
   'fitchoice','llrrrrr','footnotesize')
 row('','',r'\multicolumn{2}{c}{15 bins}',r'\multicolumn{2}{c}{20 bins}',r'20 bins')
