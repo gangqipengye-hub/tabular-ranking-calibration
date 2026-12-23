@@ -1,0 +1,25 @@
+{
+  "arrays": {
+    "S": "13a8c180c7f4fdc6b25ceb8aab473dfdf08797cc44442066f0c681990a6ac2cb",
+    "V": "9650cfab736e50cd8d7916b8f6e7b8eb31cbb6ac63353d8bd1de951193c9e0ef",
+    "cal": "ca13b7cd38ce8230aa3c8fd6c78724d4e8d28052394d2c2eb5ab0558d465cb40",
+    "stop": "bda97789a5e4bce1c8c543d24eab3ad9ad5ed96d4ef33d224879d24fc4b577d9",
+    "train": "39cf69224912bdd6db8282425b785b2c4311ff8ddb8a9049f43038d1d4cc8562"
+  },
+  "device": "cpu",
+  "files": {
+    "logits.npz": "8a5951be09d57d6009ab9baf992a37886151dfe4c6934668d59f2157bccbe0ef"
+  },
+  "model": "Prior",
+  "recipe_sha256": {
+    "common.py": "ff3b44246ca081e8181c5b712894a445b5c6b804bd527ea092e5f9e19f42d8fe",
+    "fit.py": "758b4f80443dc28cdb29af8aaeed62a1decfbe3a4a27e02aa4d59f3a81e77a54"
+  },
+  "seconds": 2.4097257000103127,
+  "seed": 102,
+  "selection": "Five held-out margins on training and the arithmetic mean on each other role.",
+  "split": "8ad978b433aef247592cbbb80a3479c3fd3a64e7160487ebf50a4401e6b35dcd",
+  "threads": 5,
+  "utc_end": "2026-12-23T03:54:57.051352+00:00",
+  "utc_start": "2026-12-23T03:54:54.641779+00:00"
+}

@@ -1,6 +1,18 @@
 # Choosing Tabular Classifiers Under a Calibration Error Limit
 
-[Release v1.8.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.8.0) · [Post hoc internal validation](results/holdout/policies.csv) · [Paired decisions](results/selection_costs/paired_choices.csv) · [Costs](results/selection_costs/frontier_costs.csv) · [Fixed and refitted maps](results/selection_costs/policies.csv) · [Observed scores](evidence/BINARY_V1/scores.csv)
+[Release v1.9.0](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/tag/v1.9.0) · [Post hoc internal validation](results/holdout/policies.csv) · [Paired decisions](results/selection_costs/paired_choices.csv) · [Costs](results/selection_costs/frontier_costs.csv) · [Fixed and refitted maps](results/selection_costs/policies.csv) · [Observed scores](evidence/BINARY_V1/scores.csv)
+
+## A third task with disjoint survey serials
+
+We carried the ECE limit of 0.004 from the Airlines and HIGGS analysis into **ACSIncome 2018**. We fixed the plan locally before acquiring the national file. We refit the seven classifiers with three training seeds on CPU. Selection and evaluation each used 350,000 people. No survey serial crossed roles. We froze the choices before using evaluation outcomes for scoring.
+
+At the primary 20-bin limit, constrained selection chose LightGBM and selection by loss alone chose GPR-Net. Both missed the limit in evaluation (0.004188 and 0.005187). The added log loss was 0.000473. In the planned subset comparison, adding temperature-scaled TabularResNet left 721 pairs unchanged. A [post hoc breakdown](results/acs/feasibility.csv) identifies 119 newly eligible attempts, with 117 passes and an extra loss of 0.003237 on average in that group.
+
+[Results and denominators](ACS_RESULTS.md) · [Protocol](ACS_PROTOCOL.md) · [Reproduction guide](ACS_REPLAY.md) · [Full-pool decisions](results/acs/full_choices.csv) · [Paired subsets](results/acs/paired.csv) · [Training records](results/acs/training/) · [Numerical checks](results/acs/audit.json)
+
+**Check the new results offline.** In a working copy, run `python -B acs/check.py` with Python 3.11+ and NumPy. To regenerate the seven tables from grouped scores, run `python -B acs/summarize.py` and `python -B acs/feasibility.py`, then check again. The [separate CPU training path](ACS_REPLAY.md#rebuild-from-public-microdata) starts from the US Census public file. The release excludes ACS person records, predictions, weights and membership masks.
+
+The remainder of this guide documents the earlier Airlines and HIGGS analyses and the commands for rebuilding the combined release.
 
 ## Which observations supplied the selection sample?
 
@@ -112,11 +124,11 @@ In `results/choices`, `higgs_ece20.npy` holds fixed-map scores and `higgs_refit_
 
 ## Choose your starting point
 
-**CPU analysis.** Clone this repository at tag `v1.8.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.8.0/reproducibility.zip) into its own directory. This supplies the observed scores, 126 original score arrays, two HIGGS 20-bin ECE arrays and seven internal validation arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
+**CPU analysis.** Clone this repository at tag `v1.9.0` or extract [reproducibility.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.9.0/reproducibility.zip) into its own directory. This supplies the ACS aggregate scores and decisions, the original observed scores, 126 original score arrays, two HIGGS 20-bin ECE arrays and seven internal validation arrays, analysis code, original source, tables and plots. Run the CPU commands below in a working copy. No training or feature downloads are needed for this path.
 
-**Row-level replay.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. This is the unchanged v1.2.0 asset, SHA-256 `24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1`. The v1.8.0 release lists both ZIP hashes in one checksum file. The raw feature matrices and trained weights are excluded.
+**Row-level replay for Airlines and HIGGS.** Download [row_outputs.zip](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.2.0/row_outputs.zip) separately for the 80 original NPZ files, including labels, split indices, logits, probabilities and fold outputs. This is the unchanged v1.2.0 asset, SHA-256 `24345fe3e9e4e669d7a2cd927a9bd057249ef025fd906aaf1fe0aeca09342fd1`. The v1.9.0 release lists both ZIP hashes in one checksum file. The raw feature matrices and trained weights are excluded.
 
-1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.8.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
+1. Keep the [release checksum file](https://github.com/gangqipengye-hub/tabular-ranking-calibration/releases/download/v1.9.0/SHA256SUMS.txt) alongside the downloaded ZIPs. Before extraction verify the two ZIP hashes with `sha256sum -c SHA256SUMS.txt` from the download directory, or compare the hashes using `Get-FileHash` in PowerShell.
 2. Use a separate analysis directory. Each ZIP also contains its own file called `SHA256SUMS.txt`. Keep all three manifests separate. From the analysis root, verify the analysis contents before regeneration. Run `python -B tools/package_rows.py --verify row_outputs.zip` after placing the intact row ZIP there.
 3. For the original from-row replay, extract **only** the `original_npz/` subtree of the row archive into that directory. Keep the intact ZIP for the edge and binning checks. See [the row-level guide](ROW_OUTPUTS.md). Use copies because the analysis commands regenerate derived files.
 
@@ -129,7 +141,7 @@ python -B tools/prepare_training.py ../fresh-training
 
 These commands use the Python standard library. They check four original modules, all six ordered HIGGS filenames and their recorded hashes against the [resolution record](evidence/BINARY_V1/higgs_resolution.json). They place [the corrected loader](evidence/corrected_data_pipeline.py) only in a new directory. These offline checks do not download the shards or verify the remote payloads. The training loader verifies the actual file digests at download time.
 
-### Optional full training on an A100
+### Optional full training on an A100 for Airlines and HIGGS
 
 The [full runner](evidence/BINARY_V1/source/run.py) checks that CUDA device 0 is an NVIDIA A100, that PyTorch can use CUDA and that XGBoost version 2 or newer was built with CUDA. Use a separate environment with PyArrow, huggingface-hub and all packages in the staged requirements.txt. See the [recorded versions](evidence/BINARY_V1/versions.json). The runner requires at least 8 GiB free on the cache volume. Allow additional working and output space. Check the staged entry point with `python -B ../fresh-training/run.py --help`.
 
@@ -157,11 +169,14 @@ The original environment used NumPy 2.4.6 and scikit-learn 1.6.1. The [CPU repla
 
 ## Rebuild the article tables, plots and numerical diagnostics
 
-### Rebuild all CPU outputs
+### Rebuild the score-based CPU outputs
 
 Run these commands from the archive root in the same Python environment as the first analysis. See evidence/cpu_versions.json. Python 3.13, NumPy 2.3.5, SciPy 1.16.3, scikit-learn 1.9.1 and Matplotlib 3.11.2 were used for the analysis and figures. Use Python without the -O flag because these checks rely on assertions.
 
 ```sh
+python -B acs/summarize.py
+python -B acs/feasibility.py
+python -B acs/check.py
 python -B evidence/audit_session.py
 python -B evidence/tabulate_results.py evidence/BINARY_V1
 python -B tools/check_history.py
@@ -370,7 +385,7 @@ Compare the seven regenerated CSV files under `scratch/CPU_REPORT/BINARY_V1/` wi
 
 ## 3. Interpret the outputs
 
-Each task uses shared, disjoint training, stopping, calibration and test partitions. The 18 panels cover two tasks, three training seeds and three probability settings (raw, temperature scaling and isotonic regression). The seven ranked classifiers yield 21 pairs. The five-fold tree ensemble is a separate control. A reversal occurs when log loss and 15-bin equal-width expected calibration error (ECE) order a pair in opposite directions after rounding to 12 decimal places.
+Airlines and HIGGS each use disjoint training, stopping, calibration and test partitions shared across models. The 18 panels cover two tasks, three training seeds and three probability settings (raw, temperature scaling and isotonic regression). The seven ranked classifiers yield 21 pairs. The five-fold tree ensemble is a separate control. A reversal occurs when log loss and 15-bin equal-width expected calibration error (ECE) order a pair in opposite directions after rounding to 12 decimal places.
 
 Each dataset and seed uses 1,000 ordinary paired draws of 500,000 test rows with replacement, using the random seed `9000 + training_seed`. All predictors and settings share the row multiplicities within a draw. The 95% percentile intervals are pointwise and conditional on the fitted models, calibration maps and fixed bin boundaries. They omit refitting, route or date clustering and adjustments for model selection or multiple comparisons.
 

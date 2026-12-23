@@ -1,0 +1,57 @@
+{
+  "categorical_levels": {
+    "COW": 8,
+    "MAR": 5,
+    "OCCP": 529,
+    "POBP": 224,
+    "RAC1P": 9,
+    "RELP": 18,
+    "SEX": 2
+  },
+  "eligible": 1659616,
+  "ordered": [
+    "AGEP",
+    "SCHL",
+    "WKHP"
+  ],
+  "roles": {
+    "S": {
+      "binary_index_sha256": "e728ccee2e45023b51c547abff5881e77b9361405367668fdb03df7f44d5c6a4",
+      "ids_sha256": "b6fa6b57245b6067ec9eb68d172c473539bccfe6fa96ab521cc2bebe73ee5979",
+      "numeric_sha256": "11394cf97c73da15cfd4881edf60008fde533d34796b6fcf6a239743b69ad624",
+      "people": 350000,
+      "serials": 211976
+    },
+    "V": {
+      "binary_index_sha256": "325015320a3cb116548a2f44c7a12eac7c118dc14a0a1e3e143cf88be52a820a",
+      "ids_sha256": "60a8128b93f9b2af1cdeba3a2c7a32c26e7b8033d91b78a2612633da53034d12",
+      "numeric_sha256": "49e62bb806c39ab7a1d9f152a2e5dc257010c6ea44993f294839f9dc25a13eb8",
+      "people": 350000,
+      "serials": 211652
+    },
+    "cal": {
+      "binary_index_sha256": "5469f646c73815e435ef2c5684e0264a4c5292543822cbb1592af15f32392ac3",
+      "ids_sha256": "08849e96c35dabb0c5ceffc5d711a4b65eec8b5067937bf16c42b96dcc6991e1",
+      "numeric_sha256": "fe34821a68a8387671ad29e0b75af5e0c7cd5afb0b70deb79a3d767d163c87d1",
+      "people": 200000,
+      "serials": 120918
+    },
+    "stop": {
+      "binary_index_sha256": "0a3a451dff0a12661383f021a51c9cca545d338ca7c44fa8389f3a4973b867f0",
+      "ids_sha256": "d3e215889cf9551f567df8fe8e16c6fb1a39a2bcd9e9f9fe16b60c68001dbeba",
+      "numeric_sha256": "30095107b6ad3c9ca3f1f9a18ed7030502add86d0fbe388afd2454708a56ee34",
+      "people": 100000,
+      "serials": 60652
+    },
+    "train": {
+      "binary_index_sha256": "14be539b5c69be54936e1c314e9060bd1ac5a93664484cd44848c34d3ec50594",
+      "ids_sha256": "dec345b84bd6c8302229abb5481ab94e219498229f7b942ba1ea5303cae388ad",
+      "numeric_sha256": "9150b8a9acdb146fdde2f3b2f62410b13c6a2902dafa29f3fb0c465de0be2e01",
+      "people": 659616,
+      "serials": 399804
+    }
+  },
+  "seed": 20261222,
+  "serials": 1005002,
+  "total_persons": 3214539
+}

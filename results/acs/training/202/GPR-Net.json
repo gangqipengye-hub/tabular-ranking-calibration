@@ -1,0 +1,166 @@
+{
+  "arrays": {
+    "S": "15e30c1e77e3233d3f894ae4e9e9b3d481d549455822f2e0098af3fb40fdeed9",
+    "V": "c090246e0b003c5d3e5f2d57af4f0068a987a44605aaa1c51188504b3f7ce8e3",
+    "cal": "84bd6760769938f64e765b9ced7bb0042a9903e65f9fb1ce88e7094966038c50",
+    "stop": "fefa97aa479eabb6d014613fe539e1ec6e04218bd0e3dc77d6353d52b77bc0b5"
+  },
+  "best_epoch": 3,
+  "best_stop_logloss": 0.3864855170249939,
+  "device": "cpu",
+  "files": {
+    "best.pt": "2607cea985dcb335a89266f0ccc8c6b8d4666c52c7c5d9e178fe5f56a022afaf",
+    "logits.npz": "3f7bf5f298025dd7add58998fde79061f22e99687b442e61d6e3c6679918a0e9"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "lr": 0.002,
+      "rows": 659616,
+      "stop_logloss": 0.39152100682258606,
+      "train_objective": 0.39086178549337797,
+      "updates": 41
+    },
+    {
+      "epoch": 2,
+      "lr": 0.0019659258262890683,
+      "rows": 659616,
+      "stop_logloss": 0.38651537895202637,
+      "train_objective": 0.387454760610719,
+      "updates": 41
+    },
+    {
+      "epoch": 3,
+      "lr": 0.001866025403784439,
+      "rows": 659616,
+      "stop_logloss": 0.3864855170249939,
+      "train_objective": 0.3850736877592417,
+      "updates": 41
+    },
+    {
+      "epoch": 4,
+      "lr": 0.0017071067811865474,
+      "rows": 659616,
+      "stop_logloss": 0.3883119821548462,
+      "train_objective": 0.3829089576359579,
+      "updates": 41
+    },
+    {
+      "epoch": 5,
+      "lr": 0.0015,
+      "rows": 659616,
+      "stop_logloss": 0.38727807998657227,
+      "train_objective": 0.3799175391439868,
+      "updates": 41
+    },
+    {
+      "epoch": 6,
+      "lr": 0.0012588190451025209,
+      "rows": 659616,
+      "stop_logloss": 0.38901758193969727,
+      "train_objective": 0.37663163113083975,
+      "updates": 41
+    },
+    {
+      "epoch": 7,
+      "lr": 0.001,
+      "rows": 659616,
+      "stop_logloss": 0.3895415663719177,
+      "train_objective": 0.3728280924052782,
+      "updates": 41
+    },
+    {
+      "epoch": 8,
+      "lr": 0.0007411809548974794,
+      "rows": 659616,
+      "stop_logloss": 0.3941543400287628,
+      "train_objective": 0.3683171108266021,
+      "updates": 41
+    },
+    {
+      "epoch": 9,
+      "lr": 0.0005000000000000002,
+      "rows": 659616,
+      "stop_logloss": 0.39823684096336365,
+      "train_objective": 0.3635233179228521,
+      "updates": 41
+    },
+    {
+      "epoch": 10,
+      "lr": 0.00029289321881345256,
+      "rows": 659616,
+      "stop_logloss": 0.40374940633773804,
+      "train_objective": 0.3594953351647019,
+      "updates": 41
+    },
+    {
+      "epoch": 11,
+      "lr": 0.0001339745962155613,
+      "rows": 659616,
+      "stop_logloss": 0.40515390038490295,
+      "train_objective": 0.35623176495870323,
+      "updates": 41
+    },
+    {
+      "epoch": 12,
+      "lr": 3.40741737109318e-05,
+      "rows": 659616,
+      "stop_logloss": 0.40694040060043335,
+      "train_objective": 0.35456161709994904,
+      "updates": 41
+    }
+  ],
+  "model": "GPR-Net",
+  "normalization": {
+    "denominator": [
+      15.317042350769043,
+      3.2954471111297607,
+      13.091431617736816
+    ],
+    "mean": [
+      43.40889358520508,
+      18.625898361206055,
+      38.36845779418945
+    ]
+  },
+  "params": {
+    "T_max": 12,
+    "batch": 16384,
+    "dropout": 0.1,
+    "epochs": 12,
+    "hidden": 256,
+    "init_lr": 0.002,
+    "lambda_res": 0.001,
+    "n_bin": 795,
+    "n_num": 3,
+    "optimizer": "AdamW",
+    "precision": "float32",
+    "scheduler": "CosineAnnealingLR",
+    "use_gate": true,
+    "weight_decay": 0.0001,
+    "z_mean": [
+      [
+        -1.1066067210184747
+      ]
+    ],
+    "z_std": [
+      [
+        2.333252977503647
+      ]
+    ]
+  },
+  "recipe_sha256": {
+    "common.py": "ff3b44246ca081e8181c5b712894a445b5c6b804bd527ea092e5f9e19f42d8fe",
+    "fit.py": "758b4f80443dc28cdb29af8aaeed62a1decfbe3a4a27e02aa4d59f3a81e77a54",
+    "networks.py": "c83ea76bd230a0971891a9f10feb268d27affe29f0dcc99c8b98c8cb6dd0b558",
+    "neural.py": "f3c3a52c4d913c2ceb6f67dca4b3f79aeb9e25f2b1aab051b29c0195d6447fdc"
+  },
+  "seconds": 646.2311662999855,
+  "seed": 202,
+  "selection": "minimum stopping log loss",
+  "split": "8ad978b433aef247592cbbb80a3479c3fd3a64e7160487ebf50a4401e6b35dcd",
+  "tau": 1.0119842290878296,
+  "threads": 5,
+  "utc_end": "2026-12-23T06:09:45.438717+00:00",
+  "utc_start": "2026-12-23T05:58:59.207592+00:00"
+}

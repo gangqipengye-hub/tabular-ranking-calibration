@@ -1,0 +1,153 @@
+{
+  "arrays": {
+    "S": "654f8388bf7ddf70e870ba528ce3efb4aceaa44bab40ffa73631317e57dfa266",
+    "V": "9d2f83200d1a7aa826a07d5a3412dfcdd00731b3a3543536630d8228ff749271",
+    "cal": "e8f3aa0ac75b1007605dc6568d20c3985960a42a9fd199caa3a682827ffaa469",
+    "stop": "71067544ca04530bbf7bb7e0e63ed5ee48b8697e331098dd64eb439119d0135a"
+  },
+  "best_epoch": 6,
+  "best_stop_logloss": 0.38917750120162964,
+  "device": "cpu",
+  "files": {
+    "best.pt": "ceef62ec2474d13aca481c1cfaabc53d5d8003c1cc11e50e22283d098a0375be",
+    "logits.npz": "c4f761591f311b556a87f8f8b176f4414b17838cb2a69fd5b0abc3242858fb6b"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "lr": 0.002,
+      "rows": 659616,
+      "stop_logloss": 0.41890227794647217,
+      "train_objective": 0.4247945964015427,
+      "updates": 41
+    },
+    {
+      "epoch": 2,
+      "lr": 0.0019659258262890683,
+      "rows": 659616,
+      "stop_logloss": 0.3945675790309906,
+      "train_objective": 0.39174560937727404,
+      "updates": 41
+    },
+    {
+      "epoch": 3,
+      "lr": 0.001866025403784439,
+      "rows": 659616,
+      "stop_logloss": 0.39225438237190247,
+      "train_objective": 0.3879149478636055,
+      "updates": 41
+    },
+    {
+      "epoch": 4,
+      "lr": 0.0017071067811865474,
+      "rows": 659616,
+      "stop_logloss": 0.39244312047958374,
+      "train_objective": 0.3843348108975525,
+      "updates": 41
+    },
+    {
+      "epoch": 5,
+      "lr": 0.0015,
+      "rows": 659616,
+      "stop_logloss": 0.38945648074150085,
+      "train_objective": 0.38146218784868774,
+      "updates": 41
+    },
+    {
+      "epoch": 6,
+      "lr": 0.0012588190451025209,
+      "rows": 659616,
+      "stop_logloss": 0.38917750120162964,
+      "train_objective": 0.3785222908101077,
+      "updates": 41
+    },
+    {
+      "epoch": 7,
+      "lr": 0.001,
+      "rows": 659616,
+      "stop_logloss": 0.38960540294647217,
+      "train_objective": 0.3751252148977587,
+      "updates": 41
+    },
+    {
+      "epoch": 8,
+      "lr": 0.0007411809548974794,
+      "rows": 659616,
+      "stop_logloss": 0.3910461366176605,
+      "train_objective": 0.37183411920723575,
+      "updates": 41
+    },
+    {
+      "epoch": 9,
+      "lr": 0.0005000000000000002,
+      "rows": 659616,
+      "stop_logloss": 0.3918435275554657,
+      "train_objective": 0.3686019356337627,
+      "updates": 41
+    },
+    {
+      "epoch": 10,
+      "lr": 0.00029289321881345256,
+      "rows": 659616,
+      "stop_logloss": 0.39328476786613464,
+      "train_objective": 0.3652640797827827,
+      "updates": 41
+    },
+    {
+      "epoch": 11,
+      "lr": 0.0001339745962155613,
+      "rows": 659616,
+      "stop_logloss": 0.39425352215766907,
+      "train_objective": 0.36238053655460145,
+      "updates": 41
+    },
+    {
+      "epoch": 12,
+      "lr": 3.40741737109318e-05,
+      "rows": 659616,
+      "stop_logloss": 0.3947370648384094,
+      "train_objective": 0.3608392515493863,
+      "updates": 41
+    }
+  ],
+  "model": "PLRResNet",
+  "normalization": {
+    "denominator": [
+      15.317042350769043,
+      3.2954471111297607,
+      13.091431617736816
+    ],
+    "mean": [
+      43.40889358520508,
+      18.625898361206055,
+      38.36845779418945
+    ]
+  },
+  "params": {
+    "T_max": 12,
+    "batch": 16384,
+    "dropout": 0.1,
+    "epochs": 12,
+    "hidden": 256,
+    "init_lr": 0.002,
+    "n_bin": 795,
+    "n_num": 3,
+    "optimizer": "AdamW",
+    "precision": "float32",
+    "scheduler": "CosineAnnealingLR",
+    "weight_decay": 0.0001
+  },
+  "recipe_sha256": {
+    "common.py": "ff3b44246ca081e8181c5b712894a445b5c6b804bd527ea092e5f9e19f42d8fe",
+    "fit.py": "758b4f80443dc28cdb29af8aaeed62a1decfbe3a4a27e02aa4d59f3a81e77a54",
+    "networks.py": "c83ea76bd230a0971891a9f10feb268d27affe29f0dcc99c8b98c8cb6dd0b558",
+    "neural.py": "f3c3a52c4d913c2ceb6f67dca4b3f79aeb9e25f2b1aab051b29c0195d6447fdc"
+  },
+  "seconds": 580.0637153999996,
+  "seed": 102,
+  "selection": "minimum stopping log loss",
+  "split": "8ad978b433aef247592cbbb80a3479c3fd3a64e7160487ebf50a4401e6b35dcd",
+  "threads": 5,
+  "utc_end": "2026-12-23T05:24:55.284255+00:00",
+  "utc_start": "2026-12-23T05:15:15.220579+00:00"
+}

@@ -1,0 +1,38 @@
+{
+  "axes": "sample, seed, candidate, metric (loss ECE15 ECE20)",
+  "cross_checks": 378,
+  "max_direct_error": 8.881784197001252e-16,
+  "outcome_count": 129892,
+  "outputs": [
+    "XGBoost/raw",
+    "LightGBM/raw",
+    "CatBoost/raw",
+    "TabularMLP/raw",
+    "TabularResNet/raw",
+    "PLRResNet/raw",
+    "GPR-Net/raw",
+    "XGBoost/temperature",
+    "LightGBM/temperature",
+    "CatBoost/temperature",
+    "TabularMLP/temperature",
+    "TabularResNet/temperature",
+    "PLRResNet/temperature",
+    "GPR-Net/temperature",
+    "XGBoost/isotonic",
+    "LightGBM/isotonic",
+    "CatBoost/isotonic",
+    "TabularMLP/isotonic",
+    "TabularResNet/isotonic",
+    "PLRResNet/isotonic",
+    "GPR-Net/isotonic"
+  ],
+  "role": "S",
+  "roles": "full, 1000 nested 200k, 1000 250k",
+  "row_ids": "b6fa6b57245b6067ec9eb68d172c473539bccfe6fa96ab521cc2bebe73ee5979",
+  "seeds": [
+    42,
+    102,
+    202
+  ],
+  "sha256": "a82b16d87fb2ca6d1b8a6fc0b730273b41554343380ec6d9d2dcb3d436b631d6"
+}

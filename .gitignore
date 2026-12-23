@@ -12,3 +12,4 @@ __pycache__/
 *.dll
 *.so
 *.o
+/private_acs/

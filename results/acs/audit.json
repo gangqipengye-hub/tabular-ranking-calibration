@@ -1,0 +1,28 @@
+{
+  "choice_lock": "2026-12-23T06:11:12.321063+00:00",
+  "choice_lock_sha256": "d7b8dacd283a19c1e389dfe1948705cc4f40fdfe9adff2700a21b35e9e5f02cc",
+  "download_finished": "2026-12-22T13:19:37.942339+00:00",
+  "evaluation_scores": "2026-12-23T07:15:46.739200+00:00",
+  "first_training_call": "2026-12-22T13:43:39.139381+00:00",
+  "fixed_se_check_count": 40,
+  "kind": "Local UTC execution times and file digests. No external registration.",
+  "maps_complete": "2026-12-23T06:10:36.748555+00:00",
+  "max_absolute_difference": 9.43689570931383e-16,
+  "open_eval": "2026-12-23T07:15:20.272707+00:00",
+  "prepared": "2026-12-22T13:21:05.646653+00:00",
+  "protocol": "2026-12-22T13:16:03.556471+00:00",
+  "reconstructed_map_max_probability_error": 0.0,
+  "scaled_max_probability_error": 4.346646154118616e-09,
+  "score_triples": 900,
+  "selection_scores": "2026-12-23T06:11:10.931526+00:00",
+  "serial_matrix_replay": {
+    "S": {
+      "max_absolute_difference": 3.9968028886505635e-15,
+      "triples": 126063
+    },
+    "V": {
+      "max_absolute_difference": 3.608224830031759e-15,
+      "triples": 126063
+    }
+  }
+}
